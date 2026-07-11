@@ -41,6 +41,18 @@ export class GradeSubmissionsController {
     res.json(list);
   };
 
+  listExamOfficerHistory = async (req: Request, res: Response) => {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const pageSize = Math.min(50, Math.max(1, Number(req.query.pageSize) || 15));
+    const data = await this.svc.listExamOfficerGradeHistory(
+      req.authUser!.id,
+      req.authUser!.role,
+      page,
+      pageSize
+    );
+    res.json(data);
+  };
+
   getById = async (req: Request, res: Response) => {
     const item = await this.svc.getById(paramId(req), req.authUser!.role, req.authUser!.id);
     res.json(item);

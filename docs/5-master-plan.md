@@ -214,3 +214,16 @@ Phases are **sequential** where dependencies exist; some tasks within a phase ca
 - **Primary locale:** Arabic (`ar`), with English (`en`) as fallback/secondary — see [6-i18n-rtl-architecture.md](6-i18n-rtl-architecture.md).
 - **M8–M9:** When building pages and layouts, wire all user-visible copy through `react-i18next`, keep translation files under `client/src/locales/`, and verify each major screen in both `dir="rtl"` and `dir="ltr"`.
 - **Styling:** Prefer logical properties / RTL-aware Tailwind patterns so components do not need one-off mirrors for every margin.
+
+---
+
+## 7. AI features (committee demo — Google Gemini)
+
+**Configuration:** set `GEMINI_API_KEY` in `server/.env` only (never in the client or git). Optional `GEMINI_MODEL` (default `gemini-flash-lite-latest`). Endpoints: `POST /api/ai/summarize-news` (staff), `POST /api/ai/public/summarize-news/:id` (public), `POST /api/ai/suggest-appeal-wording` (STUDENT, FACULTY), `POST /api/ai/public/faq-chat` (public).
+
+| # | Feature | Description | Status |
+|---|---------|-------------|--------|
+| 1 | **News summary** | From full article text, generate a short summary (≤500 chars) — button on publish/edit news forms (staff) **and** on public news detail page for visitors. | **done** |
+| 2 | **Appeal wording helper** | On student appeals page, suggest clearer formal wording for the appeal reason before submit. | **done** |
+| 3 | **FAQ chatbot** | Small Q&A widget on home or student dashboard answering common university questions from a fixed knowledge base. | **done** |
+

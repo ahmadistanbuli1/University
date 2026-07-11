@@ -27,4 +27,11 @@ export class AuditService {
   listMyActivity(userId: string, params: { page: number; pageSize: number }) {
     return this.repo.listForUser(userId, params);
   }
+
+  listMyActivityByActions(
+    userId: string,
+    params: { page: number; pageSize: number; actions: string[]; entity?: string }
+  ) {
+    return this.repo.listForUserByActions(userId, params);
+  }
 }

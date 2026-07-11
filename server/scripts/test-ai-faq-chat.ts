@@ -1,0 +1,17 @@
+import { loadEnv } from '../src/config.js';
+import { AiService } from '../src/domains/ai/ai.service.js';
+
+const env = loadEnv();
+const ai = new AiService(env);
+
+const result = await ai.answerFaq({
+  question: 'كيف أقدّم تظلماً على درجتي؟',
+  language: 'ar',
+});
+
+console.log('answer length:', result.answer.length);
+console.log('answer:', result.answer);
+
+if (result.answer.length < 15) {
+  throw new Error('Answer too short');
+}

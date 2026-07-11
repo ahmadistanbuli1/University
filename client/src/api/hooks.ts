@@ -230,6 +230,30 @@ export function useExamOfficerTranscriptsQuery() {
   });
 }
 
+export function useExamOfficerTranscriptHistoryQuery(page: number, pageSize = 15) {
+  return useQuery({
+    queryKey: ['transcripts', 'exam-officer-history', page, pageSize],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<{
+        items: Array<{
+          id: string;
+          action: string;
+          createdAt: string;
+          studentName: string;
+          studentEmail: string;
+          status: string;
+        }>;
+        total: number;
+        page: number;
+        pageSize: number;
+      }>('/api/student-services/transcripts/exam-officer/history', {
+        params: { page, pageSize },
+      });
+      return data;
+    },
+  });
+}
+
 export function useFulfillTranscriptMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -243,6 +267,7 @@ export function useFulfillTranscriptMutation() {
       void qc.invalidateQueries({ queryKey: ['transcripts', 'exam-queue'] });
       void qc.invalidateQueries({ queryKey: ['transcripts', 'all'] });
       void qc.invalidateQueries({ queryKey: ['transcripts', 'me'] });
+      void qc.invalidateQueries({ queryKey: ['transcripts', 'exam-officer-history'] });
     },
   });
 }
@@ -489,6 +514,31 @@ export function useGradeSubmissionQueueQuery() {
       const { data } = await axiosInstance.get<unknown[]>(
         '/api/grade-submissions/exam-officer/queue'
       );
+      return data;
+    },
+  });
+}
+
+export function useExamOfficerGradeHistoryQuery(page: number, pageSize = 15) {
+  return useQuery({
+    queryKey: ['grade-submissions', 'exam-officer-history', page, pageSize],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<{
+        items: Array<{
+          id: string;
+          action: string;
+          createdAt: string;
+          courseName: string;
+          facultyName: string;
+          phase: string;
+          rejectionReason?: string | null;
+        }>;
+        total: number;
+        page: number;
+        pageSize: number;
+      }>('/api/grade-submissions/exam-officer/history', {
+        params: { page, pageSize },
+      });
       return data;
     },
   });
@@ -1044,6 +1094,25 @@ export type AdminDashboardData = {
   auditByDay: { date: string; count: number }[];
 };
 
+export type ManagerDashboardData = {
+  college: { id: string; name: string } | null;
+  totalStudents: number;
+  recentlyRegistered: number;
+  pendingRequests: number;
+  studentsByStudyYear: { studyYear: number; count: number }[];
+  studentRegistrationsByDay: { date: string; count: number }[];
+};
+
+export function useManagerDashboardQuery() {
+  return useQuery({
+    queryKey: ['manager', 'dashboard'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<ManagerDashboardData>('/api/manager/dashboard');
+      return data;
+    },
+  });
+}
+
 export function useAdminDashboardQuery() {
   return useQuery({
     queryKey: ['admin', 'dashboard'],
@@ -1145,6 +1214,21 @@ export function useNewsListQuery(page: number, pageSize = 10, filters?: NewsList
           category: filters?.category || undefined,
         },
       });
+      return data;
+    },
+  });
+}
+
+export function useMyNewsQuery(page: number, pageSize = 10) {
+  return useQuery({
+    queryKey: ['news', 'mine', page, pageSize],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<{
+        items: unknown[];
+        total: number;
+        page: number;
+        pageSize: number;
+      }>('/api/news/mine', { params: { page, pageSize } });
       return data;
     },
   });
@@ -1384,6 +1468,55 @@ export function useCollegesQuery() {
   });
 }
 
+export function useSummarizeNewsMutation() {
+  return useMutation({
+    mutationFn: async (body: { content: string; title?: string; language?: 'ar' | 'en' }) => {
+      const { data } = await axiosInstance.post<{ summary: string }>('/api/ai/summarize-news', body);
+      return data;
+    },
+  });
+}
+
+export function useSummarizePublicNewsMutation() {
+  return useMutation({
+    mutationFn: async (body: { newsId: string; language?: 'ar' | 'en' }) => {
+      const { data } = await axiosInstance.post<{ summary: string }>(
+        `/api/ai/public/summarize-news/${body.newsId}`,
+        { language: body.language }
+      );
+      return data;
+    },
+  });
+}
+
+export function useSuggestAppealWordingMutation() {
+  return useMutation({
+    mutationFn: async (body: {
+      reason: string;
+      courseName?: string;
+      language?: 'ar' | 'en';
+    }) => {
+      const { data } = await axiosInstance.post<{ suggestedReason: string }>(
+        '/api/ai/suggest-appeal-wording',
+        body
+      );
+      return data;
+    },
+  });
+}
+
+export function useFaqChatMutation() {
+  return useMutation({
+    mutationFn: async (body: { question: string; language?: 'ar' | 'en' }) => {
+      const { data } = await axiosInstance.post<{ answer: string }>(
+        '/api/ai/public/faq-chat',
+        body
+      );
+      return data;
+    },
+  });
+}
+
 export function useCreateNewsMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -1596,6 +1729,137 @@ export function useCreateBookMutation() {
       void qc.invalidateQueries({ queryKey: ['books'] });
       void qc.invalidateQueries({ queryKey: ['library', 'stats'] });
       void qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
+    },
+  });
+}
+
+export type TestimonialItem = {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  studentName: string;
+  collegeName: string | null;
+};
+
+export function useTestimonialsQuery() {
+  return useQuery({
+    queryKey: ['testimonials', 'public'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<{ items: TestimonialItem[] }>('/api/testimonials');
+      return data;
+    },
+  });
+}
+
+export function useMyTestimonialQuery() {
+  return useQuery({
+    queryKey: ['testimonials', 'me'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<{ item: TestimonialItem | null }>(
+        '/api/testimonials/me'
+      );
+      return data;
+    },
+  });
+}
+
+export function useUpsertTestimonialMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { rating: number; comment: string }) => {
+      const { data } = await axiosInstance.put<{ item: TestimonialItem }>(
+        '/api/testimonials/me',
+        body
+      );
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['testimonials'] });
+    },
+  });
+}
+
+export function useAdminDeleteTestimonialMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await axiosInstance.delete(`/api/testimonials/${id}`);
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['testimonials'] });
+    },
+  });
+}
+
+export function useChangePasswordMutation() {
+  return useMutation({
+    mutationFn: async (body: {
+      currentPassword: string;
+      newPassword: string;
+      confirmPassword: string;
+    }) => {
+      const { data } = await axiosInstance.post<{ success: boolean }>(
+        '/api/auth/change-password',
+        body
+      );
+      return data;
+    },
+  });
+}
+
+export function useSubmitPasswordResetRequestMutation() {
+  return useMutation({
+    mutationFn: async (formData: FormData) => {
+      const { data } = await postFormData<unknown>('/api/auth/password-reset/requests', formData);
+      return data;
+    },
+  });
+}
+
+export function useCompletePasswordResetMutation() {
+  return useMutation({
+    mutationFn: async (body: {
+      email: string;
+      resetCode: string;
+      newPassword: string;
+      confirmPassword: string;
+    }) => {
+      const { data } = await axiosInstance.post<{ success: boolean }>(
+        '/api/auth/password-reset/complete',
+        body
+      );
+      return data;
+    },
+  });
+}
+
+export function useAffairsPasswordResetsQuery() {
+  return useQuery({
+    queryKey: ['password-resets', 'affairs'],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<unknown[]>('/api/auth/password-reset/requests');
+      return data;
+    },
+  });
+}
+
+export function useReviewPasswordResetMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: {
+      id: string;
+      status: 'APPROVED' | 'REJECTED';
+      rejectionReason?: string;
+    }) => {
+      const { data } = await axiosInstance.patch<unknown>(
+        `/api/auth/password-reset/requests/${args.id}/review`,
+        { status: args.status, rejectionReason: args.rejectionReason }
+      );
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['password-resets', 'affairs'] });
     },
   });
 }

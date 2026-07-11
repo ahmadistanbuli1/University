@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { axiosInstance } from '../api/http.js';
 import {
+  useExamOfficerGradeHistoryQuery,
   useGradeSubmissionDetailQuery,
   useGradeSubmissionQueueQuery,
   usePublishGradeSubmissionMutation,
   useRejectGradeSubmissionMutation,
   useUpdateGradeSubmissionLinesMutation,
 } from '../api/hooks.js';
+import { ExamOfficerHistoryTable } from '../components/exam-officer/ExamOfficerHistoryTable.js';
 import { MotionDialog } from '../components/motion/MotionDialog.js';
 import { ActionStack } from '../components/ui/ActionGroup.js';
 import { Alert } from '../components/ui/Alert.js';
@@ -55,8 +57,10 @@ function phaseLabel(phase: 'PRACTICAL' | 'THEORY' | undefined, t: (k: string) =>
 export function ExamOfficerGradesPage() {
   const { t, i18n } = useTranslation('nav');
   const lang = i18n.language;
+  const [historyPage, setHistoryPage] = useState(1);
   const [exportingId, setExportingId] = useState<string | null>(null);
   const { data: queue, isLoading, isError } = useGradeSubmissionQueueQuery();
+  const history = useExamOfficerGradeHistoryQuery(historyPage);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const detail = useGradeSubmissionDetailQuery(selectedId);
   const publish = usePublishGradeSubmissionMutation();
@@ -69,6 +73,18 @@ export function ExamOfficerGradesPage() {
   const items = (queue ?? []) as QueueItem[];
   const d = detail.data as Detail | undefined;
   const isTheoryPhase = d?.phase === 'THEORY';
+  const historyRows =
+    history.data?.items.map((item) => ({
+      id: item.id,
+      action: item.action,
+      createdAt: item.createdAt,
+      subject: `${item.courseName} — ${item.facultyName}`,
+      detail: item.rejectionReason
+        ? item.rejectionReason
+        : item.phase
+          ? phaseLabel(item.phase as 'PRACTICAL' | 'THEORY', t)
+          : null,
+    })) ?? [];
 
   useEffect(() => {
     if (selectedId && d?.lines?.length) {
@@ -224,6 +240,17 @@ export function ExamOfficerGradesPage() {
           rows={items}
         />
       )}
+
+      <ExamOfficerHistoryTable
+        title={t('examOfficer.historyTitle')}
+        emptyMessage={t('examOfficer.historyEmpty')}
+        rows={historyRows}
+        isLoading={history.isLoading}
+        page={historyPage}
+        pageSize={history.data?.pageSize ?? 15}
+        total={history.data?.total ?? 0}
+        onPageChange={setHistoryPage}
+      />
 
       <MotionDialog
         open={selectedId != null}

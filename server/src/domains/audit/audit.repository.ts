@@ -38,4 +38,27 @@ export class AuditRepository {
     ]);
     return { items, total };
   }
+
+  async listForUserByActions(
+    userId: string,
+    params: { page: number; pageSize: number; actions: string[]; entity?: string }
+  ) {
+    const { page, pageSize, actions, entity } = params;
+    const skip = (page - 1) * pageSize;
+    const where = {
+      userId,
+      action: { in: actions },
+      ...(entity ? { entity } : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.db.auditLog.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+      this.db.auditLog.count({ where }),
+    ]);
+    return { items, total, page, pageSize };
+  }
 }

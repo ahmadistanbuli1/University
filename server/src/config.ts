@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { config as loadDotenv } from 'dotenv';
+import { resolve } from 'node:path';
+
+loadDotenv({ path: resolve(process.cwd(), '.env') });
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -9,6 +13,10 @@ const envSchema = z.object({
   UPLOAD_DIR: z.string().default('./uploads'),
   /** Comma-separated allowed browser origins (e.g. Vercel URL). Used for CORS with credentials. */
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+  /** Google Gemini API key — server-side only; never expose to the client. */
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  /** Gemini model id for generateContent (default: gemini-flash-lite-latest). */
+  GEMINI_MODEL: z.string().min(1).default('gemini-flash-lite-latest'),
 });
 
 export type Env = z.infer<typeof envSchema>;

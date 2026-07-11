@@ -22,6 +22,8 @@
     "studyPlan": "Study plan",
     "library": "University library",
     "favorites": "Saved books",
+    "news": "News",
+    "security": "Security",
     "gradesPendingTerm": "Second-semester grades are not complete yet. Grades and GPA appear here after all current-term scores (practical + theory) are published.",
     "gpaAfterTermComplete": "Cumulative GPA is calculated after all second-semester grades are complete."
   },
@@ -91,6 +93,18 @@
       "MANAGER_REQUEST_RESOLVED": {
         "title": "Request update",
         "body": "{{subject}}"
+      },
+      "PASSWORD_RESET_REQUEST": {
+        "title": "Password reset request",
+        "body": "{{studentName}} submitted a password reset request"
+      },
+      "PASSWORD_RESET_APPROVED": {
+        "title": "Password reset approved",
+        "body": "Set a new password using your verification code"
+      },
+      "PASSWORD_RESET_REJECTED": {
+        "title": "Password reset rejected",
+        "body": "Contact Student Affairs for details"
       }
     }
   },
@@ -167,6 +181,7 @@
     "transcripts": "Generate transcripts",
     "grades": "Publish grades",
     "students": "Student registry",
+    "news": "News",
     "studentsLead": "Browse registered students by department and study year, then export a formatted Excel list.",
     "studentsSelectHint": "Select a department, then a study year to load students.",
     "studentsEmpty": "No students in this department for the selected year.",
@@ -177,7 +192,10 @@
     "openGrades": "Grade queue",
     "openQueue": "Open queue",
     "pendingGeneration": "Transcripts pending",
-    "pendingGrades": "Sections awaiting grade publication"
+    "pendingGrades": "Sections awaiting grade publication",
+    "historyTitle": "Processed records",
+    "historyEmpty": "No processed records yet.",
+    "historySubject": "Subject"
   },
   "excel": {
     "exportStudents": "Export Excel",
@@ -281,6 +299,7 @@
     "grades": "Enter grades",
     "analytics": "Analytics",
     "activity": "Activity log",
+    "news": "News",
     "studentPortalSection": "Student access (shared)",
     "profileLead": "Your account and teaching assignments.",
     "teachingSummary": "Teaching",
@@ -306,17 +325,20 @@
     "users": "Users",
     "studentRecords": "Student records",
     "news": "News",
+    "myNews": "My posts",
     "appeals": "Appeals",
     "logs": "Audit log",
     "discounts": "Discount requests",
     "financialSettings": "Financial settings",
     "transcripts": "Transcript requests",
     "curriculum": "Study plan",
-    "managerRequests": "Manager requests"
+    "managerRequests": "Manager requests",
+    "testimonials": "Student reviews"
   },
   "affairs": {
     "dashboard": "Dashboard",
     "students": "Student records",
+    "passwordResets": "Password resets",
     "transcripts": "Transcript requests",
     "clearances": "Clearance certificates",
     "activity": "Activity log",
@@ -336,7 +358,9 @@
     "deactivateStudent": "Deactivate",
     "deactivateConfirm": "Deactivate {{name}} ({{number}})? They will no longer sign in.",
     "studentDeactivated": "Student account deactivated.",
-    "downloadProfilePdf": "Profile PDF"
+    "downloadProfilePdf": "Profile PDF",
+    "news": "Publish news",
+    "myNews": "My posts"
   },
   "activityLog": {
     "lead": "History of actions you sent, received, or stored.",
@@ -349,6 +373,10 @@
       "SUBMIT_THEORY_GRADES": "Submit theory grades",
       "PUBLISH_PRACTICAL_GRADES": "Publish practical grades",
       "PUBLISH_THEORY_GRADES": "Publish theory grades",
+      "DELIVER_TRANSCRIPT": "Deliver transcript",
+      "REJECT_GRADE_SUBMISSION": "Reject grade batch",
+      "UPDATE_PRACTICAL_GRADE_SUBMISSION": "Edit practical grades",
+      "UPDATE_THEORY_GRADE_SUBMISSION": "Edit theory grades",
       "APPROVE_TRANSCRIPT_AFFAIRS": "Approve transcript",
       "REJECT_TRANSCRIPT": "Reject transcript",
       "UPDATE_STUDENT_RECORD": "Update student record",
@@ -359,11 +387,21 @@
   "manager": {
     "dashboard": "Dashboard",
     "news": "College news",
+    "myNews": "My posts",
     "curriculum": "College courses",
     "students": "College students",
     "requests": "Requests to admin",
     "myRequests": "My requests",
-    "noRequests": "No requests yet."
+    "noRequests": "No requests yet.",
+    "dashboardLead": "Overview and analytics for {{college}}.",
+    "statsTotalStudents": "College students",
+    "statsRecentStudents": "New registrations (30 days)",
+    "statsRecentHint": "Students who joined your college recently",
+    "statsPendingRequests": "Pending admin requests",
+    "studentAnalytics": "Student analytics",
+    "chartStudentsByYear": "Students by study year",
+    "chartStudentRegistrations": "College registrations (30 days)",
+    "noData": "No data yet."
   },
   "managerRequest": {
     "status": {
@@ -371,6 +409,30 @@
       "RESOLVED": "Resolved",
       "REJECTED": "Rejected"
     }
+  },
+  "security": {
+    "lead": "Change your password or request a reset if you forgot it.",
+    "changePasswordTitle": "Change password",
+    "changePasswordHint": "Enter your current password, then choose a new one that meets the security requirements.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "updatePassword": "Update password",
+    "updatingPassword": "Updating…",
+    "passwordChanged": "Password updated successfully.",
+    "currentPasswordWrong": "Current password is incorrect.",
+    "forgotHint": "If you forgot your password and cannot sign in, submit a reset request with your ID photos.",
+    "forgotLink": "Request password reset",
+    "affairsPasswordResetsLead": "Review student identity documents and approve or reject password reset requests.",
+    "noPendingPasswordResets": "No pending password reset requests.",
+    "viewUniversityId": "View university ID",
+    "viewNationalId": "View national ID",
+    "rejectionReason": "Rejection reason",
+    "rejectionDefault": "Identity could not be verified.",
+    "resetCodeForStudent": "Verification code for the student",
+    "resetCodeShareHint": "Share this code with the student so they can set a new password on the reset page.",
+    "passwordResetApproved": "Request approved.",
+    "passwordResetRejected": "Request rejected."
   },
   "librarian": {
     "dashboard": "Dashboard",
@@ -404,6 +466,8 @@
     "studentTuition": "Tuition & fees",
     "studentPayment": "Pay tuition",
     "studentDiscounts": "Discount requests",
+    "studentSecurity": "Account security",
+    "affairsPasswordResets": "Password reset requests",
     "studentLibrary": "University library",
     "studentFavoriteBooks": "Saved books",
     "adminDiscounts": "Review discount requests",
@@ -428,6 +492,8 @@
     "adminManagerRequests": "Manager requests",
     "managerDashboard": "Manager overview",
     "managerNews": "Create news",
+    "myNews": "My posts",
+    "affairsNews": "Publish news",
     "managerCurriculum": "College courses (view)",
     "managerStudents": "Manage college students",
     "managerRequests": "Request to administration",
@@ -491,6 +557,9 @@
     "id": "ID",
     "reads": "Reads",
     "chartUsersByRole": "Users by role",
+    "chartStudentsByYear": "Students by study year",
+    "chartStudentRegistrations": "Student registrations (30 days)",
+    "students": "Students",
     "chartRoleShare": "Role share (%)",
     "adminShortcuts": "Admin modules",
     "chartScoreBands": "Score distribution",
@@ -504,6 +573,7 @@
     "workspace": "Control",
     "navHint": "Jump to a module",
     "adminOverview": "Overview",
+    "adminStudentAnalytics": "Student analytics",
     "adminActivity": "Activity & distribution",
     "search": "Search",
     "allRoles": "All roles",
@@ -592,7 +662,7 @@
     "libraryLead": "Open PDFs in a new tab or download them. Usage counters update automatically.",
     "studentLibraryLead": "Browse university library books, read or download them, and save titles to your favorites.",
     "studentFavoriteBooksLead": "Books you saved — you can remove them here anytime.",
-    "newsTimelineLead": "Announcements in chronological order — each item has its own space.",
+    "newsTimelineLead": "Follow campus updates on a modern timeline — tap any story for full details.",
     "newsFeedLead": "Latest university stories, announcements, and campus updates.",
     "librarianBooksLead": "Upload PDF books for students to read and download.",
     "bookFileMissing": "PDF file is not available on the server.",
@@ -604,6 +674,10 @@
     "allCollegesAndUniversity": "All colleges & university-wide",
     "collegeFilterHint": "Showing your college news plus university-wide announcements.",
     "universityWide": "University-wide",
+    "affairsDepartment": "Student affairs",
+    "myNewsLead": "Posts you published. You can edit or delete only your own items.",
+    "noMyNews": "You have not published any news yet.",
+    "affairsPublishHint": "Posts are published university-wide under the Student Affairs department.",
     "targetCollege": "College (optional)",
     "publishScope": "Publish scope",
     "scopeCollege": "My college only",
@@ -637,6 +711,39 @@
       "TRAINING": "Training course",
       "TUITION": "Tuition"
     }
+  },
+  "ai": {
+    "generateSummary": "Generate summary with AI",
+    "generatingSummary": "Generating…",
+    "summaryGenerated": "Summary generated.",
+    "summaryFailed": "Could not generate summary. Try again later.",
+    "summaryHint": "Write the full article first (at least 40 characters), then generate the summary.",
+    "publicBadge": "AI",
+    "publicLead": "Read the full article or get a quick summary in one tap.",
+    "summarizeArticle": "Summarize this article",
+    "summarizingArticle": "Summarizing…",
+    "regenerateSummary": "Summarize again",
+    "aiSummaryTitle": "Smart summary",
+    "aiSummaryDisclaimer": "AI-generated summary",
+    "suggestAppealWording": "Improve appeal wording",
+    "generatingAppealWording": "Improving wording…",
+    "appealWordingGenerated": "Appeal wording improved.",
+    "appealWordingFailed": "Could not improve wording. Try again later.",
+    "appealWordingHint": "Write a short reason (at least 5 characters), then polish it formally.",
+    "faqChatOpen": "FAQ assistant",
+    "faqChatClose": "Close assistant",
+    "faqChatTitle": "University assistant",
+    "faqChatSubtitle": "Common questions about services",
+    "faqChatWelcome": "Ask about login, appeals, transcripts, tuition, or the library.",
+    "faqChatPlaceholder": "Type your question…",
+    "faqChatSend": "Send",
+    "faqChatThinking": "Finding an answer…",
+    "faqChatFailed": "Could not get an answer. Please try again.",
+    "faqQLogin": "How do I log in?",
+    "faqQAppeals": "How do I submit an appeal?",
+    "faqQTranscripts": "How do I request a transcript?",
+    "faqQTuition": "How do I pay tuition?",
+    "faqQLibrary": "How do I use the library?"
   },
   "financial": {
     "lead": "Set tuition per college and official service fees.",
@@ -752,5 +859,21 @@
     "adminDecision": "Admin decision",
     "pendingHint": "Your appeal is under review.",
     "submitNew": "Submit a new appeal"
+  },
+  "testimonials": {
+    "rateUniversity": "Rate your university experience",
+    "rateUniversityLead": "Share your star rating and review — it appears on the home page once published.",
+    "rating": "Rating",
+    "yourReview": "Your review",
+    "commentPlaceholder": "Briefly describe your experience (at least 10 characters)…",
+    "publishReview": "Publish review",
+    "updateReview": "Update review",
+    "saved": "Your review was saved.",
+    "adminTitle": "Student reviews",
+    "adminLead": "Manage student reviews shown on the public home page.",
+    "adminEmpty": "No published reviews.",
+    "delete": "Delete",
+    "confirmDelete": "Remove this review from the home page?",
+    "deleted": "Review deleted."
   }
 }

@@ -1,4 +1,4 @@
-import { Home, Library, LogIn, Menu, Newspaper, UserPlus, X } from 'lucide-react';
+import { Home, Library, LogIn, Menu, Newspaper, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
@@ -17,7 +17,6 @@ const nav = [
   { to: '/news', labelKey: 'navNews' as const, icon: Newspaper },
   { to: '/library', labelKey: 'navLibrary' as const, icon: Library },
   { to: '/login', labelKey: 'navLogin' as const, icon: LogIn },
-  { to: '/register', labelKey: 'navRegister' as const, icon: UserPlus },
 ] as const;
 
 function linkClass({ isActive }: { isActive: boolean }) {

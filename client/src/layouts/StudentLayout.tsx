@@ -4,8 +4,10 @@ import {
   ClipboardList,
   FileBadge,
   FileCheck,
+  KeyRound,
   LayoutDashboard,
   Library,
+  Newspaper,
   Percent,
   Scale,
   TrendingUp,
@@ -25,8 +27,10 @@ const navItems: NavItem[] = [
   { to: '/student/discounts', labelKey: 'student.discounts', icon: Percent },
   { to: '/student/library', labelKey: 'student.library', icon: Library },
   { to: '/student/favorites', labelKey: 'student.favorites', icon: Bookmark },
+  { to: '/student/news', labelKey: 'student.news', icon: Newspaper },
+  { to: '/student/security', labelKey: 'student.security', icon: KeyRound },
 ];
 
 export function StudentLayout() {
-  return <DashboardShell titleKey="studentTitle" navItems={navItems} />;
+  return <DashboardShell titleKey="studentTitle" navItems={navItems} showFaqChat />;
 }

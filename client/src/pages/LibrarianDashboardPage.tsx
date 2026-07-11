@@ -171,12 +171,13 @@ export function LibrarianDashboardPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard title={t('librarian.statsTotalBooks')} value={stats.totalBooks} icon={BookOpen} />
-        <StatCard title={t('librarian.statsTotalReads')} value={stats.totalReads} icon={BookOpen} />
+        <StatCard title={t('librarian.statsTotalBooks')} value={stats.totalBooks} icon={BookOpen} tone="brand" />
+        <StatCard title={t('librarian.statsTotalReads')} value={stats.totalReads} icon={BookOpen} tone="violet" />
         <StatCard
           title={t('librarian.statsTotalDownloads')}
           value={stats.totalDownloads}
           icon={Download}
+          tone="emerald"
         />
       </div>
 

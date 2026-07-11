@@ -14,18 +14,37 @@ export const loginFormSchema = z.object({
   password: z.string().min(1, { message: 'Required' }),
 });
 
-export const registerFormSchema = z.object({
-  name: z.string().min(1, { message: 'Required' }),
+export const changePasswordFormSchema = z
+  .object({
+    currentPassword: z.string().min(1, { message: 'Required' }),
+    newPassword: passwordField,
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((d) => d.currentPassword !== d.newPassword, {
+    message: 'Must differ from current password',
+    path: ['newPassword'],
+  });
+
+export const forgotPasswordFormSchema = z.object({
   email: z.string().email(),
-  password: passwordField,
-  departmentId: z.string().uuid({ message: 'Select your department' }),
-  academicNumber: z
-    .string()
-    .min(3, { message: 'At least 3 characters' })
-    .max(32)
-    .regex(/^[A-Za-z0-9-]+$/, { message: 'Letters, numbers, and hyphens only' }),
-  currentSemester: z.coerce.number().int().min(1).max(10),
+  note: z.string().max(1000).optional(),
 });
+
+export const completePasswordResetFormSchema = z
+  .object({
+    email: z.string().email(),
+    resetCode: z.string().min(6).max(16),
+    newPassword: passwordField,
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export const appealFormSchema = z.object({
   examResultId: z.string().min(1, { message: 'Select a result' }).uuid({ message: 'Invalid selection' }),
@@ -69,7 +88,9 @@ export const librarianBookFieldsSchema = z.object({
 });
 
 export type LoginFormValues = z.infer<typeof loginFormSchema>;
-export type RegisterFormValues = z.infer<typeof registerFormSchema>;
+export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordFormSchema>;
+export type CompletePasswordResetFormValues = z.infer<typeof completePasswordResetFormSchema>;
 export type AppealFormValues = z.infer<typeof appealFormSchema>;
 export type FacultyGradeFormValues = z.infer<typeof facultyGradeFormSchema>;
 export type ManagerNewsFormValues = z.infer<typeof managerNewsFormSchema>;

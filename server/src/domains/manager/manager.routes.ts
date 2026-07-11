@@ -20,6 +20,11 @@ export function createManagerRouter(
     requireRoles('MANAGER'),
     asyncHandler(controller.listMine.bind(controller))
   );
+  r.get(
+    '/dashboard',
+    requireRoles('MANAGER'),
+    asyncHandler(controller.dashboard.bind(controller))
+  );
   return r;
 }
 

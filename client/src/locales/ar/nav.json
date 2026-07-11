@@ -22,6 +22,8 @@
     "studyPlan": "الخطة الدراسية",
     "library": "مكتبة الجامعة",
     "favorites": "كتبي المحفوظة",
+    "news": "الأخبار",
+    "security": "الأمان",
     "gradesPendingTerm": "علامات الفصل الثاني لم تكتمل بعد. ستظهر الدرجات والمعدل هنا بعد نشر جميع علامات الفصل الحالي (عملي + نظري).",
     "gpaAfterTermComplete": "يُحسب المعدل التراكمي بعد اكتمال كل علامات الفصل الثاني."
   },
@@ -91,6 +93,18 @@
       "MANAGER_REQUEST_RESOLVED": {
         "title": "رد على طلبك",
         "body": "{{subject}}"
+      },
+      "PASSWORD_RESET_REQUEST": {
+        "title": "طلب إعادة تعيين كلمة المرور",
+        "body": "{{studentName}} أرسل طلب إعادة تعيين كلمة المرور"
+      },
+      "PASSWORD_RESET_APPROVED": {
+        "title": "تمت الموافقة على إعادة التعيين",
+        "body": "عيّن كلمة مرور جديدة باستخدام رمز التحقق"
+      },
+      "PASSWORD_RESET_REJECTED": {
+        "title": "رفض طلب إعادة التعيين",
+        "body": "تواصل مع شؤون الطلاب للتفاصيل"
       }
     }
   },
@@ -167,6 +181,7 @@
     "transcripts": "توليد الكشوفات",
     "grades": "اعتماد العلامات",
     "students": "سجل الطلاب",
+    "news": "الأخبار",
     "studentsLead": "تصفّح الطلاب المسجّلين حسب القسم والسنة الدراسية، ثم صدّر قائمة منسّقة إلى Excel.",
     "studentsSelectHint": "اختر القسم ثم السنة الدراسية لعرض الطلاب.",
     "studentsEmpty": "لا يوجد طلاب في هذا القسم لهذه السنة.",
@@ -177,7 +192,10 @@
     "openGrades": "قائمة العلامات",
     "openQueue": "فتح قائمة الانتظار",
     "pendingGeneration": "كشوف بانتظار التوليد",
-    "pendingGrades": "شعب بانتظار نشر العلامات"
+    "pendingGrades": "شعب بانتظار نشر العلامات",
+    "historyTitle": "السجلات المعالجة",
+    "historyEmpty": "لا توجد سجلات معالجة بعد.",
+    "historySubject": "الموضوع"
   },
   "excel": {
     "exportStudents": "تصدير Excel",
@@ -281,6 +299,7 @@
     "grades": "إدخال الدرجات",
     "analytics": "التحليلات",
     "activity": "سجل النشاط",
+    "news": "الأخبار",
     "studentPortalSection": "بوابة الطالب (مشتركة)",
     "profileLead": "بيانات حسابك والمواد التي تدرّسها.",
     "teachingSummary": "التدريس",
@@ -306,17 +325,20 @@
     "users": "المستخدمون",
     "studentRecords": "سجلات الطلاب",
     "news": "الأخبار",
+    "myNews": "منشوراتي",
     "appeals": "التظلمات",
     "logs": "سجل التدقيق",
     "discounts": "طلبات الخصم",
     "financialSettings": "الإعدادات المالية",
     "transcripts": "طلبات الكشوفات",
     "curriculum": "الخطة الدراسية",
-    "managerRequests": "طلبات المديرين"
+    "managerRequests": "طلبات المديرين",
+    "testimonials": "تقييمات الطلاب"
   },
   "affairs": {
     "dashboard": "لوحة التحكم",
     "students": "سجلات الطلاب",
+    "passwordResets": "إعادة تعيين كلمة المرور",
     "transcripts": "طلبات الكشوفات",
     "clearances": "براءة الذمة",
     "activity": "سجل النشاط",
@@ -336,7 +358,9 @@
     "deactivateStudent": "إلغاء التفعيل",
     "deactivateConfirm": "إلغاء تفعيل {{name}} ({{number}})؟ لن يتمكن من تسجيل الدخول.",
     "studentDeactivated": "تم إلغاء تفعيل حساب الطالب.",
-    "downloadProfilePdf": "PDF الملف الشخصي"
+    "downloadProfilePdf": "PDF الملف الشخصي",
+    "news": "نشر خبر",
+    "myNews": "منشوراتي"
   },
   "activityLog": {
     "lead": "سجل بما تم إرساله أو استلامه أو تخزينه من حسابك.",
@@ -349,6 +373,10 @@
       "SUBMIT_THEORY_GRADES": "إرسال علامات النظري",
       "PUBLISH_PRACTICAL_GRADES": "نشر علامات العملي",
       "PUBLISH_THEORY_GRADES": "نشر علامات النظري",
+      "DELIVER_TRANSCRIPT": "تسليم الكشف",
+      "REJECT_GRADE_SUBMISSION": "رفض دفعة العلامات",
+      "UPDATE_PRACTICAL_GRADE_SUBMISSION": "تعديل علامات العملي",
+      "UPDATE_THEORY_GRADE_SUBMISSION": "تعديل علامات النظري",
       "APPROVE_TRANSCRIPT_AFFAIRS": "اعتماد طلب كشف",
       "REJECT_TRANSCRIPT": "رفض طلب كشف",
       "UPDATE_STUDENT_RECORD": "تحديث سجل طالب",
@@ -359,11 +387,21 @@
   "manager": {
     "dashboard": "لوحة التحكم",
     "news": "أخبار الكلية",
+    "myNews": "منشوراتي",
     "curriculum": "مواد الكلية",
     "students": "طلاب الكلية",
     "requests": "طلبات للإدارة",
     "myRequests": "طلباتي السابقة",
-    "noRequests": "لا توجد طلبات بعد."
+    "noRequests": "لا توجد طلبات بعد.",
+    "dashboardLead": "نظرة عامة وتحليلات لـ {{college}}.",
+    "statsTotalStudents": "طلاب الكلية",
+    "statsRecentStudents": "تسجيلات جديدة (30 يوماً)",
+    "statsRecentHint": "طلاب انضموا لكليتك مؤخراً",
+    "statsPendingRequests": "طلبات معلّقة للإدارة",
+    "studentAnalytics": "تحليلات الطلاب",
+    "chartStudentsByYear": "الطلاب حسب السنة الدراسية",
+    "chartStudentRegistrations": "تسجيل طلاب الكلية (30 يوماً)",
+    "noData": "لا توجد بيانات بعد."
   },
   "managerRequest": {
     "status": {
@@ -371,6 +409,30 @@
       "RESOLVED": "تمت المعالجة",
       "REJECTED": "مرفوض"
     }
+  },
+  "security": {
+    "lead": "غيّر كلمة مرورك أو اطلب إعادة التعيين إذا نسيتها.",
+    "changePasswordTitle": "تغيير كلمة المرور",
+    "changePasswordHint": "أدخل كلمة المرور الحالية ثم اختر كلمة جديدة تلبي متطلبات الأمان.",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "updatePassword": "تحديث كلمة المرور",
+    "updatingPassword": "جارٍ التحديث…",
+    "passwordChanged": "تم تحديث كلمة المرور بنجاح.",
+    "currentPasswordWrong": "كلمة المرور الحالية غير صحيحة.",
+    "forgotHint": "إذا نسيت كلمة المرور ولا تستطيع تسجيل الدخول، أرسل طلب إعادة تعيين مع صور الهوية.",
+    "forgotLink": "طلب إعادة تعيين كلمة المرور",
+    "affairsPasswordResetsLead": "راجع مستندات هوية الطالب ووافق أو ارفض طلبات إعادة تعيين كلمة المرور.",
+    "noPendingPasswordResets": "لا توجد طلبات إعادة تعيين معلّقة.",
+    "viewUniversityId": "عرض الهوية الجامعية",
+    "viewNationalId": "عرض الهوية الوطنية",
+    "rejectionReason": "سبب الرفض",
+    "rejectionDefault": "تعذر التحقق من الهوية.",
+    "resetCodeForStudent": "رمز التحقق للطالب",
+    "resetCodeShareHint": "شارك هذا الرمز مع الطالب ليتمكن من تعيين كلمة مرور جديدة في صفحة إعادة التعيين.",
+    "passwordResetApproved": "تمت الموافقة على الطلب.",
+    "passwordResetRejected": "تم رفض الطلب."
   },
   "librarian": {
     "dashboard": "لوحة التحكم",
@@ -404,6 +466,8 @@
     "studentTuition": "الأقساط والرسوم",
     "studentPayment": "دفع الأقساط",
     "studentDiscounts": "طلبات الخصم",
+    "studentSecurity": "أمان الحساب",
+    "affairsPasswordResets": "طلبات إعادة تعيين كلمة المرور",
     "studentLibrary": "مكتبة الجامعة",
     "studentFavoriteBooks": "كتبي المحفوظة",
     "adminDiscounts": "مراجعة طلبات الخصم",
@@ -428,6 +492,8 @@
     "adminManagerRequests": "طلبات مديري الكليات",
     "managerDashboard": "نظرة عامة للمدير",
     "managerNews": "إنشاء خبر",
+    "myNews": "منشوراتي",
+    "affairsNews": "نشر خبر",
     "managerCurriculum": "مواد الكلية (عرض)",
     "managerStudents": "إدارة طلاب الكلية",
     "managerRequests": "طلب إلى الإدارة",
@@ -491,6 +557,9 @@
     "id": "المعرّف",
     "reads": "قراءات",
     "chartUsersByRole": "المستخدمون حسب الدور",
+    "chartStudentsByYear": "الطلاب حسب السنة الدراسية",
+    "chartStudentRegistrations": "تسجيل الطلاب (30 يوماً)",
+    "students": "طلاب",
     "chartRoleShare": "حصة الأدوار",
     "adminShortcuts": "وحدات الإدارة",
     "chartScoreBands": "توزيع الدرجات",
@@ -504,6 +573,7 @@
     "workspace": "لوحة التحكم",
     "navHint": "انتقل إلى قسم",
     "adminOverview": "نظرة عامة",
+    "adminStudentAnalytics": "تحليلات الطلاب",
     "adminActivity": "النشاط والتوزيع",
     "search": "بحث",
     "allRoles": "كل الأدوار",
@@ -592,8 +662,8 @@
     "libraryLead": "افتح ملف PDF في تبويب جديد أو نزّله. يتم تحديث العدادات تلقائياً.",
     "studentLibraryLead": "تصفّح كتب مكتبة الجامعة، اقرأها أو نزّلها، واحفظ ما يهمك في المفضلة.",
     "studentFavoriteBooksLead": "الكتب التي حفظتها — يمكنك إلغاء الحفظ من هنا في أي وقت.",
-    "newsTimelineLead": "الإعلانات بترتيب زمني — لكل خبر مساحته الخاصة.",
     "newsFeedLead": "آخر أخبار الجامعة والإعلانات والفعاليات.",
+    "newsTimelineLead": "تابع آخر المستجدات والإعلانات على خط زمني عصري — اضغط على أي خبر لقراءة التفاصيل.",
     "librarianBooksLead": "ارفع كتب PDF ليقرأها الطلاب وينزلوها.",
     "bookFileMissing": "ملف PDF غير متوفر على الخادم.",
     "bookDownloadStarted": "بدأ التنزيل."
@@ -604,6 +674,10 @@
     "allCollegesAndUniversity": "كل الكليات والأخبار العامة",
     "collegeFilterHint": "تعرض أخبار كليتك مع الإعلانات العامة للجامعة.",
     "universityWide": "عام — كل الجامعة",
+    "affairsDepartment": "قسم الشؤون",
+    "myNewsLead": "المنشورات التي نشرتها. يمكنك تعديل أو حذف منشوراتك فقط.",
+    "noMyNews": "لم تنشر أي أخبار بعد.",
+    "affairsPublishHint": "تُنشر الأخبار على مستوى الجامعة باسم قسم الشؤون.",
     "targetCollege": "الكلية (اختياري)",
     "publishScope": "نطاق النشر",
     "scopeCollege": "خاص بكليتي",
@@ -637,6 +711,39 @@
       "TRAINING": "دورة تدريبية",
       "TUITION": "أقساط"
     }
+  },
+  "ai": {
+    "generateSummary": "توليد الملخص بالذكاء الاصطناعي",
+    "generatingSummary": "جاري التوليد…",
+    "summaryGenerated": "تم توليد الملخص.",
+    "summaryFailed": "تعذّر توليد الملخص. حاول لاحقاً.",
+    "summaryHint": "اكتب المحتوى الكامل أولاً (40 حرفاً على الأقل) ثم ولّد الملخص.",
+    "publicBadge": "ذكاء اصطناعي",
+    "publicLead": "اقرأ الخبر كاملاً أو لخّصه بضغطة واحدة.",
+    "summarizeArticle": "لخّص هذا الخبر",
+    "summarizingArticle": "جاري تلخيص الخبر…",
+    "regenerateSummary": "إعادة التلخيص",
+    "aiSummaryTitle": "ملخص ذكي",
+    "aiSummaryDisclaimer": "ملخص مُولَّد بالذكاء الاصطناعي",
+    "suggestAppealWording": "تحسين صياغة التظلم",
+    "generatingAppealWording": "جاري تحسين الصياغة…",
+    "appealWordingGenerated": "تم تحسين صياغة التظلم.",
+    "appealWordingFailed": "تعذّر تحسين الصياغة. حاول لاحقاً.",
+    "appealWordingHint": "اكتب سبباً مختصراً (5 أحرف على الأقل) ثم حسّن الصياغة رسمياً.",
+    "faqChatOpen": "مساعد الأسئلة",
+    "faqChatClose": "إغلاق المساعد",
+    "faqChatTitle": "مساعد الجامعة",
+    "faqChatSubtitle": "أسئلة شائعة عن الخدمات",
+    "faqChatWelcome": "اسأل عن التسجيل، التظلمات، الكشوفات، الأقساط، أو المكتبة.",
+    "faqChatPlaceholder": "اكتب سؤالك…",
+    "faqChatSend": "إرسال",
+    "faqChatThinking": "جاري البحث عن إجابة…",
+    "faqChatFailed": "تعذّر الحصول على إجابة. حاول مرة أخرى.",
+    "faqQLogin": "كيف أسجل الدخول؟",
+    "faqQAppeals": "كيف أقدّم تظلماً؟",
+    "faqQTranscripts": "كيف أطلب كشف علامات؟",
+    "faqQTuition": "كيف أدفع الأقساط؟",
+    "faqQLibrary": "كيف أستخدم المكتبة؟"
   },
   "financial": {
     "lead": "تحديد القسط السنوي لكل كلية ورسوم الخدمات الرسمية.",
@@ -752,5 +859,21 @@
     "adminDecision": "قرار الإدارة",
     "pendingHint": "تظلمك قيد المراجعة.",
     "submitNew": "تقديم تظلم جديد"
+  },
+  "testimonials": {
+    "rateUniversity": "قيّم تجربتك في الجامعة",
+    "rateUniversityLead": "شارك رأيك وتقييمك بالنجوم — يظهر في الصفحة الرئيسية بعد النشر.",
+    "rating": "التقييم",
+    "yourReview": "رأيك في الجامعة",
+    "commentPlaceholder": "اكتب تجربتك مع الجامعة باختصار (10 أحرف على الأقل)…",
+    "publishReview": "نشر التقييم",
+    "updateReview": "تحديث التقييم",
+    "saved": "تم حفظ تقييمك.",
+    "adminTitle": "تقييمات الطلاب",
+    "adminLead": "مراجعة آراء الطلاب المنشورة على الصفحة الرئيسية.",
+    "adminEmpty": "لا توجد تقييمات منشورة.",
+    "delete": "حذف",
+    "confirmDelete": "حذف هذا التقييم من الصفحة الرئيسية؟",
+    "deleted": "تم حذف التقييم."
   }
 }

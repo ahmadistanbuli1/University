@@ -14,3 +14,16 @@ export function newsCategoryLabel(category: string | undefined, t: TFunction) {
 export function newsScopeLabel(scope: 'COLLEGE' | 'UNIVERSITY', t: TFunction) {
   return scope === 'COLLEGE' ? t('news.scopeCollege') : t('news.scopeUniversity');
 }
+
+type NewsScopeItem = {
+  author?: { role?: string };
+  college?: { name?: string } | null;
+};
+
+export function newsScopeBadge(item: NewsScopeItem, t: TFunction) {
+  if (item.author?.role === 'AFFAIRS' && !item.college) {
+    return t('news.affairsDepartment');
+  }
+  if (item.college?.name) return item.college.name;
+  return t('news.universityWide');
+}

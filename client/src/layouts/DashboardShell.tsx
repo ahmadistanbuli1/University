@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { MotionPage } from '../components/motion/MotionPage.js';
+import { FaqChatWidget } from '../components/ai/FaqChatWidget.js';
 import { SidebarNavItem } from '../components/motion/SidebarNavItem.js';
 import { Button } from '../components/ui/Button.js';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher.js';
@@ -29,12 +30,13 @@ export type NavItem = {
 type DashboardShellProps = {
   titleKey: string;
   navItems: NavItem[];
+  showFaqChat?: boolean;
 };
 
 const SIDEBAR_EXPANDED = 280;
 const SIDEBAR_COLLAPSED = 76;
 
-export function DashboardShell({ titleKey, navItems }: DashboardShellProps) {
+export function DashboardShell({ titleKey, navItems, showFaqChat }: DashboardShellProps) {
   const { t } = useTranslation('nav');
   const { t: tc } = useTranslation('common');
   const user = useAppSelector((s) => s.auth.user);
@@ -255,6 +257,7 @@ export function DashboardShell({ titleKey, navItems }: DashboardShellProps) {
           </div>
         </main>
       </div>
+      {showFaqChat ? <FaqChatWidget /> : null}
     </div>
   );
 }

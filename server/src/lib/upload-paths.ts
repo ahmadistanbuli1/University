@@ -3,7 +3,7 @@ import path from 'node:path';
 import { AppError } from '../utils/AppError.js';
 
 const PUBLIC_SEGMENTS = ['news', 'library'] as const;
-const PRIVATE_SEGMENTS = ['transcripts', 'clearances', 'profiles', 'discounts'] as const;
+const PRIVATE_SEGMENTS = ['transcripts', 'clearances', 'profiles', 'discounts', 'password-resets'] as const;
 
 export function ensureUploadDirs(uploadRoot: string) {
   const root = path.resolve(uploadRoot);

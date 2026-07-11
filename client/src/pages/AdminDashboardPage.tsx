@@ -37,6 +37,7 @@ import { Skeleton } from '../components/ui/Skeleton.js';
 import { StatCard } from '../components/ui/StatCard.js';
 import { useAppSelector } from '../hooks/redux.js';
 import { cn } from '../lib/cn.js';
+import { STAT_CARD_TONES, type StatCardTone } from '../lib/stat-card-tones.js';
 
 const BRAND = {
   primary: '#025692',
@@ -48,11 +49,16 @@ const BRAND = {
 const PIE_LIGHT = [BRAND.primary, BRAND.secondary, BRAND.light, '#94a3b8', '#f9a66b', '#64748b'];
 const PIE_DARK = [BRAND.light, BRAND.secondary, BRAND.primary, '#f9a66b', '#0388be', '#94a3b8'];
 
-const adminLinks: { to: string; labelKey: 'admin.users' | 'admin.news' | 'admin.appeals' | 'admin.logs'; icon: LucideIcon }[] = [
-  { to: '/admin/users', labelKey: 'admin.users', icon: Users },
-  { to: '/admin/news', labelKey: 'admin.news', icon: Newspaper },
-  { to: '/admin/appeals', labelKey: 'admin.appeals', icon: Scale },
-  { to: '/admin/logs', labelKey: 'admin.logs', icon: ScrollText },
+const adminLinks: {
+  to: string;
+  labelKey: 'admin.users' | 'admin.news' | 'admin.appeals' | 'admin.logs';
+  icon: LucideIcon;
+  tone: StatCardTone;
+}[] = [
+  { to: '/admin/users', labelKey: 'admin.users', icon: Users, tone: 'brand' },
+  { to: '/admin/news', labelKey: 'admin.news', icon: Newspaper, tone: 'violet' },
+  { to: '/admin/appeals', labelKey: 'admin.appeals', icon: Scale, tone: 'emerald' },
+  { to: '/admin/logs', labelKey: 'admin.logs', icon: ScrollText, tone: 'amber' },
 ];
 
 function ChartHeading({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
@@ -108,16 +114,22 @@ export function AdminDashboardPage() {
         {t('labels.adminOverview')}
       </p>
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard title={t('labels.kpiUsers')} value={data.totalUsers} icon={Users} />
-        <StatCard title={t('labels.kpiBooks')} value={data.totalBooks} icon={BookOpen} />
-        <StatCard title={t('labels.kpiNews')} value={data.totalNews} icon={Newspaper} />
+        <StatCard title={t('labels.kpiUsers')} value={data.totalUsers} icon={Users} tone="brand" />
+        <StatCard title={t('labels.kpiBooks')} value={data.totalBooks} icon={BookOpen} tone="violet" />
+        <StatCard title={t('labels.kpiNews')} value={data.totalNews} icon={Newspaper} tone="emerald" />
         <StatCard
           title={t('labels.kpiPendingAppeals')}
           value={data.pendingAppeals}
           icon={Scale}
+          tone="amber"
           hint={data.pendingAppeals > 0 ? t('labels.workspace') : undefined}
         />
-        <StatCard title={t('labels.kpiPendingTranscripts')} value={data.pendingTranscripts} icon={ScrollText} />
+        <StatCard
+          title={t('labels.kpiPendingTranscripts')}
+          value={data.pendingTranscripts}
+          icon={ScrollText}
+          tone="rose"
+        />
       </div>
 
       <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
@@ -210,10 +222,13 @@ export function AdminDashboardPage() {
       <Card className="mt-8 border-dashed border-brand/25 dark:border-brand-light/30">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <IconTile
-              icon={LayoutDashboard}
-              className="size-11 rounded-xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-secondary"
-            />
+            <span
+              className={cn(
+                'grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand/25 via-brand/15 to-brand-light/35 text-brand-dark shadow-sm ring-1 ring-inset ring-white/40 dark:from-brand/30 dark:via-brand/20 dark:to-brand-light/25 dark:text-brand-light dark:ring-white/10'
+              )}
+            >
+              <LayoutDashboard className="size-[1.35rem]" strokeWidth={1.75} aria-hidden />
+            </span>
             <div>
               <h2 className="text-sm font-extrabold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
                 {t('labels.adminShortcuts')}
@@ -236,16 +251,32 @@ export function AdminDashboardPage() {
                 )
               }
             >
-              {({ isActive }) => (
-                <>
-                  <IconTile
-                    icon={link.icon}
-                    tone={isActive ? 'onAccent' : 'soft'}
-                    className={cn('size-11 rounded-xl', isActive && 'bg-white/25 text-white')}
-                  />
-                  <span className="min-w-0 flex-1">{t(link.labelKey)}</span>
-                </>
-              )}
+              {({ isActive }) => {
+                const palette = STAT_CARD_TONES[link.tone];
+                const LinkIcon = link.icon;
+                return (
+                  <>
+                    {isActive ? (
+                      <IconTile
+                        icon={LinkIcon}
+                        tone="onAccent"
+                        className="size-11 rounded-xl bg-white/25 text-white"
+                      />
+                    ) : (
+                      <span
+                        className={cn(
+                          'grid size-11 shrink-0 place-items-center rounded-xl shadow-sm ring-1 ring-inset ring-white/40 dark:ring-white/10',
+                          palette.iconBg
+                        )}
+                        aria-hidden
+                      >
+                        <LinkIcon className={cn('size-[1.35rem]', palette.iconColor)} strokeWidth={1.75} />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">{t(link.labelKey)}</span>
+                  </>
+                );
+              }}
             </NavLink>
           ))}
         </div>

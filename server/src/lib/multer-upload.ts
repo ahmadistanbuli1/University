@@ -5,7 +5,7 @@ import multer from 'multer';
 import type { MagicKind } from './file-magic.js';
 import { ensureUploadDirs, privateUploadUrl, publicUploadUrl } from './upload-paths.js';
 
-export type UploadCategory = 'news' | 'library' | 'transcripts' | 'clearances' | 'discounts';
+export type UploadCategory = 'news' | 'library' | 'transcripts' | 'clearances' | 'discounts' | 'password-resets';
 
 const PUBLIC_CATEGORIES = new Set<UploadCategory>(['news', 'library']);
 

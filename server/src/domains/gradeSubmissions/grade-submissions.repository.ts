@@ -82,6 +82,36 @@ export class GradeSubmissionsRepository {
 
 
 
+  findManyByIds(ids: string[]) {
+
+    if (!ids.length) return Promise.resolve([]);
+
+    return this.db.gradeSubmission.findMany({
+
+      where: { id: { in: ids } },
+
+      include: {
+
+        facultyCourse: {
+
+          include: {
+
+            course: { select: { name: true, code: true } },
+
+            faculty: { select: { name: true } },
+
+          },
+
+        },
+
+      },
+
+    });
+
+  }
+
+
+
   createDraft(data: { facultyCourseId: string; facultyId: string }) {
 
     return this.db.gradeSubmission.create({

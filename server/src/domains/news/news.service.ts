@@ -37,6 +37,19 @@ export class NewsService {
     return item;
   }
 
+  async listMine(authorId: string, page: number, pageSize: number) {
+    const [items, total] = await this.repo.listByAuthor(authorId, page, pageSize);
+    return { items, total, page, pageSize };
+  }
+
+  private canManageNews(
+    actor: { id: string; role: UserRole },
+    existing: { authorId: string }
+  ): boolean {
+    if (actor.role === 'ADMIN') return true;
+    return existing.authorId === actor.id;
+  }
+
   private async applyGalleryChanges(
     newsId: string,
     gallery: GalleryInput | undefined,
@@ -158,6 +171,40 @@ export class NewsService {
       return news;
     }
 
+    if (input.role === 'AFFAIRS') {
+      const category = input.category ?? 'ANNOUNCEMENT';
+      if (category === 'TUITION') {
+        throw new AppError(400, 'Affairs staff cannot publish tuition payment announcements');
+      }
+
+      const news = await this.repo.create(
+        {
+          title: input.title,
+          summary: input.summary,
+          content: input.content,
+          imageUrl: input.imageUrl ?? undefined,
+          category,
+          enablePayNow: false,
+          tuitionSemesterKey: null,
+          author: { connect: { id: input.authorId } },
+        },
+        input.gallery
+      );
+      await this.audit?.log({
+        userId: input.authorId,
+        action: 'CREATE_NEWS',
+        entity: 'news',
+        entityId: news.id,
+      });
+      await this.notify?.notifyNewsPublished({
+        authorId: input.authorId,
+        title: input.title,
+        collegeId: null,
+        category,
+      });
+      return news;
+    }
+
     throw new AppError(403, 'Forbidden');
   }
 
@@ -180,6 +227,9 @@ export class NewsService {
     const existing = await this.repo.findById(id);
     if (!existing) {
       throw new AppError(404, 'News not found');
+    }
+    if (!this.canManageNews(actor, existing)) {
+      throw new AppError(403, 'Forbidden');
     }
     if (actor.role === 'ADMIN') {
       const category = data.category ?? existing.category;
@@ -211,27 +261,22 @@ export class NewsService {
       });
       return refreshed!;
     }
-    if (actor.role === 'MANAGER') {
-      if (!actor.collegeId || existing.collegeId !== actor.collegeId) {
-        throw new AppError(403, 'Forbidden');
-      }
-      await this.repo.update(id, {
-        title: data.title,
-        summary: data.summary,
-        content: data.content,
-        imageUrl: data.imageUrl,
-        category: data.category === 'TUITION' ? undefined : data.category,
-      });
-      const refreshed = await this.applyGalleryChanges(id, data.gallery, data.removedGalleryIds);
-      await this.audit?.log({
-        userId: actor.id,
-        action: 'UPDATE_NEWS',
-        entity: 'news',
-        entityId: id,
-      });
-      return refreshed!;
-    }
-    throw new AppError(403, 'Forbidden');
+
+    await this.repo.update(id, {
+      title: data.title,
+      summary: data.summary,
+      content: data.content,
+      imageUrl: data.imageUrl,
+      category: data.category === 'TUITION' ? undefined : data.category,
+    });
+    const refreshed = await this.applyGalleryChanges(id, data.gallery, data.removedGalleryIds);
+    await this.audit?.log({
+      userId: actor.id,
+      action: 'UPDATE_NEWS',
+      entity: 'news',
+      entityId: id,
+    });
+    return refreshed!;
   }
 
   async deleteNews(id: string, actor: { id: string; role: UserRole; collegeId: string | null }) {
@@ -239,29 +284,16 @@ export class NewsService {
     if (!existing) {
       throw new AppError(404, 'News not found');
     }
-    if (actor.role === 'ADMIN') {
-      await this.repo.delete(id);
-      await this.audit?.log({
-        userId: actor.id,
-        action: 'DELETE_NEWS',
-        entity: 'news',
-        entityId: id,
-      });
-      return { ok: true };
+    if (!this.canManageNews(actor, existing)) {
+      throw new AppError(403, 'Forbidden');
     }
-    if (actor.role === 'MANAGER') {
-      if (!actor.collegeId || existing.collegeId !== actor.collegeId) {
-        throw new AppError(403, 'Forbidden');
-      }
-      await this.repo.delete(id);
-      await this.audit?.log({
-        userId: actor.id,
-        action: 'DELETE_NEWS',
-        entity: 'news',
-        entityId: id,
-      });
-      return { ok: true };
-    }
-    throw new AppError(403, 'Forbidden');
+    await this.repo.delete(id);
+    await this.audit?.log({
+      userId: actor.id,
+      action: 'DELETE_NEWS',
+      entity: 'news',
+      entityId: id,
+    });
+    return { ok: true };
   }
 }

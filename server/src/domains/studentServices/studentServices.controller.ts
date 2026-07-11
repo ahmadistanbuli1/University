@@ -85,6 +85,18 @@ export class StudentServicesController {
     res.json(list);
   };
 
+  listExamOfficerTranscriptHistory = async (req: Request, res: Response) => {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const pageSize = Math.min(50, Math.max(1, Number(req.query.pageSize) || 15));
+    const data = await this.svc.listExamOfficerTranscriptHistory(
+      req.authUser!.id,
+      req.authUser!.role,
+      page,
+      pageSize
+    );
+    res.json(data);
+  };
+
   fulfillTranscript = async (req: Request, res: Response) => {
     const updated = await this.svc.fulfillTranscript(
       req.authUser!.id,

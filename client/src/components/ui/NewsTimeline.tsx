@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Card } from './Card.js';
 import { NewsCover } from './NewsCover.js';
-import { newsCategoryLabel } from '../../lib/news-categories.js';
+import { newsCategoryLabel, newsScopeBadge } from '../../lib/news-categories.js';
 import { cn } from '../../lib/cn.js';
 import type { NewsCardItem } from './NewsCard.js';
 
@@ -22,10 +22,13 @@ function formatDate(iso: string) {
 type NewsTimelineProps = {
   items: NewsCardItem[];
   className?: string;
+  /** Base path for detail links, e.g. `/student/news` → `/student/news/:id`. */
+  detailBasePath?: string;
 };
 
-export function NewsTimeline({ items, className }: NewsTimelineProps) {
+export function NewsTimeline({ items, className, detailBasePath = '/news' }: NewsTimelineProps) {
   const { t } = useTranslation('nav');
+  const detailPath = (id: string) => `${detailBasePath}/${id}`;
   return (
     <ol className={cn('relative m-0 list-none space-y-0 p-0', className)}>
       {items.map((item, index) => {
@@ -44,8 +47,8 @@ export function NewsTimeline({ items, className }: NewsTimelineProps) {
             >
               {index + 1}
             </span>
-            <Card className="overflow-hidden border-zinc-200/90 p-0 transition hover:border-brand/30 hover:shadow-lg dark:border-white/10">
-              <Link to={`/news/${item.id}`} className="block">
+            <Card className="overflow-hidden border-zinc-200/90 p-0 transition duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg hover:shadow-brand/10 dark:border-white/10">
+              <Link to={detailPath(item.id)} className="block">
                 {item.imageUrl ? (
                   <NewsCover imageUrl={item.imageUrl} alt={item.title} heightClass="h-52 sm:h-56" />
                 ) : (
@@ -72,7 +75,7 @@ export function NewsTimeline({ items, className }: NewsTimelineProps) {
                     </span>
                   ) : (
                     <span className="rounded-full bg-zinc-100 px-2.5 py-1 dark:bg-white/10">
-                      {t('news.universityWide')}
+                      {newsScopeBadge(item, t)}
                     </span>
                   )}
                   {item.author?.name ? (
@@ -83,7 +86,7 @@ export function NewsTimeline({ items, className }: NewsTimelineProps) {
                   ) : null}
                 </div>
                 <h2 className="text-xl font-black tracking-tight text-zinc-900 sm:text-2xl dark:text-white">
-                  <Link to={`/news/${item.id}`} className="hover:text-brand dark:hover:text-brand-light">
+                  <Link to={detailPath(item.id)} className="hover:text-brand dark:hover:text-brand-light">
                     {item.title}
                   </Link>
                 </h2>
@@ -92,7 +95,7 @@ export function NewsTimeline({ items, className }: NewsTimelineProps) {
                   {excerpt.length >= 200 ? '…' : ''}
                 </p>
                 <Link
-                  to={`/news/${item.id}`}
+                  to={detailPath(item.id)}
                   className="mt-4 inline-block text-sm font-bold text-brand dark:text-brand-light"
                 >
                   {t('news.readFullStory')}

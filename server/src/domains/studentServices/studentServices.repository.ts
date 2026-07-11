@@ -146,6 +146,16 @@ export class StudentServicesRepository {
     });
   }
 
+  findTranscriptsByIds(ids: string[]) {
+    if (!ids.length) return Promise.resolve([]);
+    return this.db.transcriptRequest.findMany({
+      where: { id: { in: ids } },
+      include: {
+        student: { include: { user: { select: { name: true, email: true } } } },
+      },
+    });
+  }
+
   updateTranscript(
     id: string,
     data: {

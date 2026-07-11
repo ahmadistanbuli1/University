@@ -43,6 +43,18 @@ export class ManagerService {
     return this.repo.listByManager(managerId);
   }
 
+  async getDashboard(managerId: string, role: UserRole, collegeId: string | null) {
+    if (role !== 'MANAGER') {
+      throw new AppError(403, 'Forbidden');
+    }
+    if (!collegeId) {
+      throw new AppError(403, 'Manager must belong to a college');
+    }
+    const stats = await this.repo.getDashboardStats(collegeId);
+    const pendingRequests = await this.repo.countPendingByManager(managerId);
+    return { ...stats, pendingRequests };
+  }
+
   async listForAdmin(role: UserRole) {
     if (role !== 'ADMIN') {
       throw new AppError(403, 'Forbidden');

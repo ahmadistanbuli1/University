@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import type { Env } from '../../config.js';
 import { clearAuthCookie, setAuthCookie } from '../../lib/auth-cookie.js';
-import { loginSchema, registerSchema } from './auth.schemas.js';
+import { changePasswordSchema, loginSchema } from './auth.schemas.js';
 import type { AuthService } from './auth.service.js';
 
 export class AuthController {
@@ -17,11 +17,14 @@ export class AuthController {
     res.json({ user: result.user });
   };
 
-  register = async (req: Request, res: Response) => {
-    const body = registerSchema.parse(req.body);
-    const result = await this.auth.register(body);
-    setAuthCookie(res, result.token, this.env);
-    res.status(201).json({ user: result.user });
+  changePassword = async (req: Request, res: Response) => {
+    const body = changePasswordSchema.parse(req.body);
+    const result = await this.auth.changePassword(
+      req.authUser!.id,
+      body.currentPassword,
+      body.newPassword
+    );
+    res.json(result);
   };
 
   logout = async (req: Request, res: Response) => {

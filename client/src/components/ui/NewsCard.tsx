@@ -15,7 +15,7 @@ export type NewsCardItem = {
   imageUrl?: string | null;
   category?: string;
   college?: { id: string; name: string } | null;
-  author?: { name?: string };
+  author?: { name?: string; role?: string };
 };
 
 type NewsCardProps = {

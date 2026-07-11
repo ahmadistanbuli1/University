@@ -23,12 +23,15 @@ export function createNewsRouter(
     { name: 'gallery', maxCount: 20 },
   ]);
 
+  const newsPublishers = requireRoles('ADMIN', 'MANAGER', 'AFFAIRS');
+
   r.get('/', asyncHandler(controller.list.bind(controller)));
+  r.get('/mine', authenticate, newsPublishers, asyncHandler(controller.listMine.bind(controller)));
   r.get('/:id', asyncHandler(controller.getById.bind(controller)));
   r.post(
     '/',
     authenticate,
-    requireRoles('ADMIN', 'MANAGER'),
+    newsPublishers,
     newsUpload,
     validateImages,
     asyncHandler(controller.create.bind(controller))
@@ -36,7 +39,7 @@ export function createNewsRouter(
   r.patch(
     '/:id',
     authenticate,
-    requireRoles('ADMIN', 'MANAGER'),
+    newsPublishers,
     newsUpload,
     validateImages,
     asyncHandler(controller.update.bind(controller))
@@ -44,7 +47,7 @@ export function createNewsRouter(
   r.delete(
     '/:id',
     authenticate,
-    requireRoles('ADMIN', 'MANAGER'),
+    newsPublishers,
     asyncHandler(controller.remove.bind(controller))
   );
   return r;

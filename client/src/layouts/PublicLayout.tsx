@@ -1,9 +1,15 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { FaqChatWidget } from '../components/ai/FaqChatWidget.js';
 import { PublicFooter } from '../components/layout/PublicFooter.js';
 import { PublicNavbar } from '../components/layout/PublicNavbar.js';
 import { cn } from '../lib/cn.js';
 
+const AUTH_PATHS = new Set(['/login', '/forgot-password', '/reset-password']);
+
 export function PublicLayout() {
+  const { pathname } = useLocation();
+  const isAuthPage = AUTH_PATHS.has(pathname);
+
   return (
     <div
       className={cn(
@@ -14,10 +20,39 @@ export function PublicLayout() {
       )}
     >
       <PublicNavbar />
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-10 pt-2 sm:px-6 sm:pt-4">
+      <main
+        className={cn(
+          'relative z-10 mx-auto flex w-full flex-1 flex-col px-4 sm:px-6',
+          isAuthPage ? 'max-w-6xl pb-4 pt-4 sm:pt-6' : 'max-w-6xl pb-10 pt-2 sm:pt-4'
+        )}
+      >
+        {!isAuthPage ? (
+          <>
+            <div
+              className="home-float-orb home-float-orb-blue pointer-events-none absolute -start-16 top-32 -z-0 size-56 rounded-full bg-brand/35 blur-3xl sm:size-72"
+              aria-hidden
+            />
+            <div
+              className="home-float-orb home-float-orb-orange pointer-events-none absolute -end-12 top-[28rem] -z-0 size-48 rounded-full bg-brand-secondary/35 blur-3xl sm:size-64"
+              aria-hidden
+            />
+          </>
+        ) : null}
         <Outlet />
       </main>
-      <PublicFooter />
+      {isAuthPage ? (
+        <footer className="relative z-10 border-t border-zinc-200/50 bg-white/60 py-4 text-center backdrop-blur-sm dark:border-white/5 dark:bg-zinc-950/60">
+          <p className="m-0 text-xs text-zinc-500 dark:text-zinc-500">
+            © {new Date().getFullYear()} {''}
+            <Link to="/" className="font-medium text-zinc-600 no-underline hover:text-brand dark:text-zinc-400 dark:hover:text-brand-light">
+              SPU
+            </Link>
+          </p>
+        </footer>
+      ) : (
+        <PublicFooter />
+      )}
+      {!isAuthPage ? <FaqChatWidget /> : null}
     </div>
   );
 }

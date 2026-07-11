@@ -1,4 +1,7 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import spuLogo from '../../images/spu.png';
 import { cn } from '../../lib/cn.js';
 
 function FacebookIcon({ className }: { className?: string }) {
@@ -17,46 +20,111 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-function LinkedinIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 114.126 0 2.063 2.063 0 01-2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  );
-}
-
-const socialLinks = [
-  { icon: FacebookIcon, labelKey: 'footerFacebook' as const, href: '#' },
-  { icon: InstagramIcon, labelKey: 'footerInstagram' as const, href: '#' },
-  { icon: LinkedinIcon, labelKey: 'footerLinkedin' as const, href: '#' },
+const SOCIAL = [
+  {
+    icon: FacebookIcon,
+    labelKey: 'footerFacebook' as const,
+    href: 'https://www.facebook.com/spu2019sy',
+  },
+  {
+    icon: InstagramIcon,
+    labelKey: 'footerInstagram' as const,
+    href: 'https://www.instagram.com/spu2019sy?igsh=dnBudm5rMnd2NzY5',
+  },
 ] as const;
 
 export function PublicFooter() {
   const { t } = useTranslation('common');
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 border-t border-zinc-200/60 bg-white/70 py-10 backdrop-blur-xl dark:border-white/5 dark:bg-zinc-950/70">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          {socialLinks.map(({ icon: Icon, labelKey, href }) => (
-            <a
-              key={labelKey}
-              href={href}
-              aria-label={t(labelKey)}
-              title={t(labelKey)}
-              className={cn(
-                'grid size-11 place-items-center rounded-2xl border border-zinc-200/80 bg-white text-zinc-600 shadow-sm transition',
-                'hover:-translate-y-0.5 hover:border-brand/30 hover:bg-brand/5 hover:text-brand hover:shadow-md',
-                'dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-brand/40 dark:hover:bg-brand/15 dark:hover:text-brand-light'
-              )}
-            >
-              <Icon className="size-5" />
-            </a>
-          ))}
+    <footer className="relative z-10 mt-8 border-t border-zinc-200/60 bg-gradient-to-b from-white to-zinc-50 dark:border-white/5 dark:from-zinc-950 dark:to-zinc-900">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:col-span-2">
+            <div className="mb-4 flex items-center gap-3">
+              <img src={spuLogo} alt="" className="size-12 rounded-xl bg-white object-contain p-1 shadow-sm" />
+              <div>
+                <p className="m-0 text-lg font-black text-zinc-900 dark:text-white">{t('brandFull')}</p>
+                <p className="m-0 text-xs font-semibold uppercase tracking-wider text-brand dark:text-brand-light">
+                  {t('brandShort')}
+                </p>
+              </div>
+            </div>
+            <p className="m-0 max-w-md text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              {t('footerAbout')}
+            </p>
+            <div className="mt-5 flex items-center gap-3">
+              {SOCIAL.map(({ icon: Icon, labelKey, href }) => (
+                <a
+                  key={labelKey}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t(labelKey)}
+                  title={t(labelKey)}
+                  className={cn(
+                    'grid size-11 place-items-center rounded-2xl border border-zinc-200/80 bg-white text-zinc-600 shadow-sm transition',
+                    'hover:-translate-y-0.5 hover:border-brand/30 hover:bg-brand/5 hover:text-brand hover:shadow-md',
+                    'dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-brand/40 dark:hover:bg-brand/15 dark:hover:text-brand-light'
+                  )}
+                >
+                  <Icon className="size-5" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="m-0 mb-4 text-sm font-black uppercase tracking-wide text-zinc-900 dark:text-white">
+              {t('footerLinksTitle')}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
+              <li>
+                <Link to="/news" className="font-medium text-zinc-600 no-underline hover:text-brand dark:text-zinc-400 dark:hover:text-brand-light">
+                  {t('navNews')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/library" className="font-medium text-zinc-600 no-underline hover:text-brand dark:text-zinc-400 dark:hover:text-brand-light">
+                  {t('navLibrary')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/login" className="font-medium text-zinc-600 no-underline hover:text-brand dark:text-zinc-400 dark:hover:text-brand-light">
+                  {t('navLogin')}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="m-0 mb-4 text-sm font-black uppercase tracking-wide text-zinc-900 dark:text-white">
+              {t('footerContactTitle')}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm text-zinc-600 dark:text-zinc-400">
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-brand dark:text-brand-light" aria-hidden />
+                <span>{t('footerAddress')}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="size-4 shrink-0 text-brand dark:text-brand-light" aria-hidden />
+                <span dir="ltr">{t('footerPhone')}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail className="size-4 shrink-0 text-brand dark:text-brand-light" aria-hidden />
+                <span dir="ltr">{t('footerEmail')}</span>
+              </li>
+            </ul>
+          </div>
         </div>
-        <p className="m-0 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">
-          SPU — Shamal Private University · جامعة الشمال الخاصة
-        </p>
+
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200/60 pt-6 text-center sm:flex-row sm:text-start dark:border-white/10">
+          <p className="m-0 text-xs text-zinc-500 dark:text-zinc-500">
+            © {year} {t('brandFull')} — {t('footerRights')}
+          </p>
+          <p className="m-0 text-xs font-medium text-zinc-400">{t('footerTagline')}</p>
+        </div>
       </div>
     </footer>
   );

@@ -38,6 +38,11 @@ export function createGradeSubmissionsRouter(
     asyncHandler(controller.listQueue.bind(controller))
   );
   r.get(
+    '/exam-officer/history',
+    requireRoles('EXAM_OFFICER', 'ADMIN'),
+    asyncHandler(controller.listExamOfficerHistory.bind(controller))
+  );
+  r.get(
     '/:id',
     requireRoles('FACULTY', 'EXAM_OFFICER', 'ADMIN'),
     asyncHandler(controller.getById.bind(controller))

@@ -53,4 +53,37 @@
   #root {
     @apply min-h-screen;
   }
+
+  @keyframes home-float {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(14px, -20px);
+    }
+  }
+
+  @keyframes home-orbit-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  .home-float-orb {
+    animation: home-float 9s ease-in-out infinite;
+  }
+
+  .home-float-orb-orange {
+    animation-duration: 11s;
+    animation-delay: 1.5s;
+  }
+
+  .home-orbit-icon {
+    animation: home-orbit-bob 4s ease-in-out infinite;
+  }
 }

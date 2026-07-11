@@ -10,6 +10,7 @@ import {
   useTuitionSummaryQuery,
 } from '../api/hooks.js';
 import { StudentTuitionPaySection } from '../components/StudentTuitionPaySection.js';
+import { StudentUniversityReviewCard } from '../components/testimonials/StudentUniversityReviewCard.js';
 import { StatusBadge } from '../components/ui/StatusBadge.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Card } from '../components/ui/Card.js';
@@ -206,6 +207,8 @@ export function StudentDashboardPage() {
           <p className="m-0 mt-1 text-sm text-zinc-500">{t('labels.gpa')}</p>
         </Card>
       </div>
+
+      <StudentUniversityReviewCard />
     </section>
   );
 }

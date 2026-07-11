@@ -13,6 +13,7 @@ import {
   useUpdateNewsMutation,
 } from '../api/hooks.js';
 import { NewsGalleryUpload } from '../components/news/NewsGalleryUpload.js';
+import { NewsSummaryAiButton } from '../components/news/NewsSummaryAiButton.js';
 import { MotionDialog } from '../components/motion/MotionDialog.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
@@ -26,7 +27,7 @@ import { PageHeader } from '../components/ui/PageHeader.js';
 import { Pagination } from '../components/ui/Pagination.js';
 import { Select } from '../components/ui/Select.js';
 import { Textarea } from '../components/ui/Textarea.js';
-import { NEWS_CATEGORIES, newsCategoryLabel } from '../lib/news-categories.js';
+import { NEWS_CATEGORIES, newsCategoryLabel, newsScopeBadge } from '../lib/news-categories.js';
 
 const publishSchema = z.object({
   title: z.string().min(1),
@@ -51,7 +52,7 @@ type NewsItem = {
   enablePayNow?: boolean;
   tuitionSemesterKey?: string | null;
   college?: { id: string; name: string } | null;
-  author?: { name?: string };
+  author?: { name?: string; role?: string };
   galleryImages?: Array<{ id: string; imageUrl: string }>;
 };
 
@@ -91,6 +92,7 @@ export function AdminNewsPage() {
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(publishSchema),
@@ -120,8 +122,12 @@ export function AdminNewsPage() {
 
   const category = watch('category');
   const enablePayNow = watch('enablePayNow');
+  const content = watch('content');
+  const title = watch('title');
   const editCategory = editForm.watch('category');
   const editEnablePayNow = editForm.watch('enablePayNow');
+  const editContent = editForm.watch('content');
+  const editTitle = editForm.watch('title');
 
   const detail = editingDetail as NewsItem | undefined;
 
@@ -192,11 +198,20 @@ export function AdminNewsPage() {
           <Field label={t('labels.title')} error={errors.title?.message}>
             <Input {...register('title')} />
           </Field>
-          <Field label={t('news.summary')} error={errors.summary?.message}>
-            <Textarea rows={3} {...register('summary')} placeholder={t('news.summaryHint')} />
-          </Field>
           <Field label={t('news.fullContent')} error={errors.content?.message}>
             <Textarea rows={8} {...register('content')} />
+          </Field>
+          <Field label={t('news.summary')} error={errors.summary?.message}>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <NewsSummaryAiButton
+                content={content ?? ''}
+                title={title}
+                onSummary={(s) => setValue('summary', s, { shouldValidate: true, shouldDirty: true })}
+                disabled={create.isPending}
+              />
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
+            </div>
+            <Textarea rows={3} {...register('summary')} placeholder={t('news.summaryHint')} />
           </Field>
           <NewsGalleryUpload
             newFiles={galleryFiles}
@@ -256,8 +271,7 @@ export function AdminNewsPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="m-0 text-xs font-semibold text-brand dark:text-brand-light">
-                    {newsCategoryLabel(n.category, t)}
-                    {n.college?.name ? ` · ${n.college.name}` : ` · ${t('news.universityWide')}`}
+                    {newsCategoryLabel(n.category, t)} · {newsScopeBadge(n, t)}
                   </p>
                   <h3 className="m-0 mt-1 font-semibold">{n.title}</h3>
                   <p className="m-0 mt-1 text-xs text-zinc-500">
@@ -381,11 +395,22 @@ export function AdminNewsPage() {
             <Field label={t('labels.title')} error={editForm.formState.errors.title?.message}>
               <Input {...editForm.register('title')} />
             </Field>
-            <Field label={t('news.summary')} error={editForm.formState.errors.summary?.message}>
-              <Textarea rows={3} {...editForm.register('summary')} />
-            </Field>
             <Field label={t('news.fullContent')} error={editForm.formState.errors.content?.message}>
               <Textarea rows={8} {...editForm.register('content')} />
+            </Field>
+            <Field label={t('news.summary')} error={editForm.formState.errors.summary?.message}>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <NewsSummaryAiButton
+                  content={editContent ?? ''}
+                  title={editTitle}
+                  onSummary={(s) =>
+                    editForm.setValue('summary', s, { shouldValidate: true, shouldDirty: true })
+                  }
+                  disabled={update.isPending}
+                />
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
+              </div>
+              <Textarea rows={3} {...editForm.register('summary')} />
             </Field>
             <NewsGalleryUpload
               newFiles={editGalleryFiles}

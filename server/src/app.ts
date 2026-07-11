@@ -72,6 +72,17 @@ import { GradeSubmissionsRepository } from './domains/gradeSubmissions/grade-sub
 import { GradeSubmissionsService } from './domains/gradeSubmissions/grade-submissions.service.js';
 import { GradeSubmissionsController } from './domains/gradeSubmissions/grade-submissions.controller.js';
 import { createGradeSubmissionsRouter } from './domains/gradeSubmissions/grade-submissions.routes.js';
+import { AiService } from './domains/ai/ai.service.js';
+import { AiController } from './domains/ai/ai.controller.js';
+import { createAiRouter } from './domains/ai/ai.routes.js';
+import { TestimonialsRepository } from './domains/testimonials/testimonials.repository.js';
+import { TestimonialsService } from './domains/testimonials/testimonials.service.js';
+import { TestimonialsController } from './domains/testimonials/testimonials.controller.js';
+import { createTestimonialsRouter } from './domains/testimonials/testimonials.routes.js';
+import { PasswordResetRepository } from './domains/passwordReset/password-reset.repository.js';
+import { PasswordResetService } from './domains/passwordReset/password-reset.service.js';
+import { PasswordResetController } from './domains/passwordReset/password-reset.controller.js';
+import { createPasswordResetRouter } from './domains/passwordReset/password-reset.routes.js';
 
 export function createApp(env: Env) {
   const app = express();
@@ -166,6 +177,24 @@ export function createApp(env: Env) {
 
   const activityLogController = new ActivityLogController(auditService);
 
+  const aiService = new AiService(env);
+  const aiController = new AiController(aiService, newsService);
+
+  const testimonialsRepo = new TestimonialsRepository(prisma);
+  const testimonialsService = new TestimonialsService(testimonialsRepo);
+  const testimonialsController = new TestimonialsController(testimonialsService);
+
+  const passwordResetRepo = new PasswordResetRepository(prisma);
+  const passwordResetService = new PasswordResetService(
+    passwordResetRepo,
+    auditService,
+    notificationDispatch
+  );
+  const passwordResetController = new PasswordResetController(
+    passwordResetService,
+    uploadRoot
+  );
+
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
@@ -173,6 +202,10 @@ export function createApp(env: Env) {
   app.use('/uploads', express.static(path.join(uploadRoot, 'public')));
 
   app.use('/api/auth', createAuthRouter(authController, authenticate, optionalAuth));
+  app.use(
+    '/api/auth/password-reset',
+    createPasswordResetRouter(passwordResetController, authenticate, env)
+  );
   app.use('/api/users', createUsersRouter(usersController, authenticate));
   app.use('/api/structure', createStructureRouter(structureController));
   app.use('/api/academic', createAcademicRouter(academicController, authenticate));
@@ -193,6 +226,8 @@ export function createApp(env: Env) {
   app.use('/api/tuition', createTuitionRouter(tuitionController, authenticate, env));
   app.use('/api/notifications', createNotificationRouter(notificationController, authenticate));
   app.use('/api/activity-log', createActivityLogRouter(activityLogController, authenticate));
+  app.use('/api/ai', createAiRouter(aiController, authenticate));
+  app.use('/api/testimonials', createTestimonialsRouter(testimonialsController, authenticate));
 
   app.use(errorHandler);
   return app;

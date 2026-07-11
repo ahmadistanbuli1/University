@@ -264,7 +264,11 @@ export class StudentServicesService {
       action: 'DELIVER_TRANSCRIPT',
       entity: 'transcript_requests',
       entityId: id,
-      details: { filePath },
+      details: {
+        filePath,
+        studentName: tr.student.user.name,
+        studentEmail: tr.student.user.email,
+      },
     });
     await this.notify?.notifyTranscriptReady(tr.student.userId);
 
@@ -322,6 +326,46 @@ export class StudentServicesService {
       throw new AppError(403, 'Forbidden');
     }
     return this.repo.listTranscriptsByStatus('AFFAIRS_APPROVED');
+  }
+
+  async listExamOfficerTranscriptHistory(
+    userId: string,
+    role: UserRole,
+    page: number,
+    pageSize: number
+  ) {
+    if (role !== 'EXAM_OFFICER' && role !== 'ADMIN') {
+      throw new AppError(403, 'Forbidden');
+    }
+    if (!this.audit) {
+      return { items: [], total: 0, page, pageSize };
+    }
+    const { items, total } = await this.audit.listMyActivityByActions(userId, {
+      page,
+      pageSize,
+      actions: ['DELIVER_TRANSCRIPT'],
+      entity: 'transcript_requests',
+    });
+    const transcripts = await this.repo.findTranscriptsByIds(items.map((i) => i.entityId));
+    const byId = new Map(transcripts.map((t) => [t.id, t]));
+    return {
+      items: items.map((log) => {
+        const tr = byId.get(log.entityId);
+        const details = log.details as { studentName?: string } | null;
+        return {
+          id: log.id,
+          action: log.action,
+          createdAt: log.createdAt.toISOString(),
+          entityId: log.entityId,
+          studentName: tr?.student?.user?.name ?? details?.studentName ?? '—',
+          studentEmail: tr?.student?.user?.email ?? '—',
+          status: tr?.status ?? 'DELIVERED',
+        };
+      }),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   async listStudents(

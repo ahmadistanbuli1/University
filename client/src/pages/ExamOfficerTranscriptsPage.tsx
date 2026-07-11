@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { FileOutput } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
+  useExamOfficerTranscriptHistoryQuery,
   useExamOfficerTranscriptsQuery,
   useFulfillTranscriptMutation,
 } from '../api/hooks.js';
+import { ExamOfficerHistoryTable } from '../components/exam-officer/ExamOfficerHistoryTable.js';
 import { ActionStack } from '../components/ui/ActionGroup.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
@@ -24,16 +27,26 @@ type Tr = {
 
 export function ExamOfficerTranscriptsPage() {
   const { t } = useTranslation('nav');
+  const [historyPage, setHistoryPage] = useState(1);
   const { data, isLoading, isError } = useExamOfficerTranscriptsQuery();
+  const history = useExamOfficerTranscriptHistoryQuery(historyPage);
   const fulfill = useFulfillTranscriptMutation();
 
   if (isLoading) return <LoadingState />;
   if (isError) return <Alert variant="error">{t('messages.loadError')}</Alert>;
 
   const rows = (data ?? []) as Tr[];
+  const historyRows =
+    history.data?.items.map((item) => ({
+      id: item.id,
+      action: item.action,
+      createdAt: item.createdAt,
+      subject: `${item.studentName} · ${item.studentEmail}`,
+      detail: transcriptStatusLabel(item.status, t),
+    })) ?? [];
 
   return (
-    <section>
+    <section className="flex flex-col gap-8">
       <PageHeader
         title={t('headings.examOfficerTranscripts')}
         description={t('transcripts.examOfficerLead')}
@@ -104,6 +117,17 @@ export function ExamOfficerTranscriptsPage() {
           rows={rows}
         />
       )}
+
+      <ExamOfficerHistoryTable
+        title={t('examOfficer.historyTitle')}
+        emptyMessage={t('examOfficer.historyEmpty')}
+        rows={historyRows}
+        isLoading={history.isLoading}
+        page={historyPage}
+        pageSize={history.data?.pageSize ?? 15}
+        total={history.data?.total ?? 0}
+        onPageChange={setHistoryPage}
+      />
     </section>
   );
 }

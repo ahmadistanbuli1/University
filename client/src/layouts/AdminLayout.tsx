@@ -2,6 +2,7 @@ import {
   BookOpen,
   DollarSign,
   FileBadge,
+  Heart,
   Inbox,
   LayoutDashboard,
   Newspaper,
@@ -19,11 +20,13 @@ const navItems: NavItem[] = [
   { to: '/admin/curriculum', labelKey: 'admin.curriculum', icon: BookOpen },
   { to: '/admin/manager-requests', labelKey: 'admin.managerRequests', icon: Inbox },
   { to: '/admin/news', labelKey: 'admin.news', icon: Newspaper },
+  { to: '/admin/mynews', labelKey: 'admin.myNews', icon: Newspaper },
   { to: '/admin/appeals', labelKey: 'admin.appeals', icon: Scale },
   { to: '/admin/transcripts', labelKey: 'admin.transcripts', icon: FileBadge },
   { to: '/admin/discounts', labelKey: 'admin.discounts', icon: Percent },
   { to: '/admin/financial-settings', labelKey: 'admin.financialSettings', icon: DollarSign },
   { to: '/admin/logs', labelKey: 'admin.logs', icon: ScrollText },
+  { to: '/admin/testimonials', labelKey: 'admin.testimonials', icon: Heart },
 ];
 
 export function AdminLayout() {

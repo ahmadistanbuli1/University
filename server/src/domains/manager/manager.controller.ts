@@ -20,6 +20,15 @@ export class ManagerController {
     res.json(list);
   };
 
+  dashboard = async (req: Request, res: Response) => {
+    const data = await this.svc.getDashboard(
+      req.authUser!.id,
+      req.authUser!.role,
+      req.authUser!.collegeId ?? null
+    );
+    res.json(data);
+  };
+
   listAdmin = async (req: Request, res: Response) => {
     const list = await this.svc.listForAdmin(req.authUser!.role);
     res.json(list);

@@ -7,6 +7,7 @@ import {
   useMyAppealsQuery,
   useMyResultsQuery,
 } from '../api/hooks.js';
+import { AppealWordingAiButton } from '../components/appeals/AppealWordingAiButton.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
 import { Card } from '../components/ui/Card.js';
@@ -44,16 +45,23 @@ export function StudentAppealsPage() {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<AppealForm>({
     resolver: zodResolver(appealFormSchema),
     defaultValues: { examResultId: '', reason: '' },
   });
 
+  const examResultId = watch('examResultId');
+  const reason = watch('reason');
+
   const results = ((data?.results ?? []) as ResultRow[]).map((r) => ({
     id: r.id,
     label: `${r.facultyCourse?.course?.name ?? r.id}`,
   }));
+
+  const selectedCourseName = results.find((r) => r.id === examResultId)?.label;
 
   if (isLoading || myAppeals.isLoading) return <LoadingState />;
   if (isError || !data) return <Alert variant="error">{t('messages.loadError')}</Alert>;
@@ -124,6 +132,15 @@ export function StudentAppealsPage() {
             </Select>
           </Field>
           <Field label={t('labels.reason')} error={errors.reason?.message}>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <AppealWordingAiButton
+                reason={reason ?? ''}
+                courseName={selectedCourseName}
+                onSuggested={(s) => setValue('reason', s, { shouldValidate: true, shouldDirty: true })}
+                disabled={appeal.isPending}
+              />
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.appealWordingHint')}</span>
+            </div>
             <Textarea rows={4} aria-invalid={!!errors.reason} {...register('reason')} />
           </Field>
           <Button type="submit" disabled={appeal.isPending || results.length === 0}>

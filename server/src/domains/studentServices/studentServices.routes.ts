@@ -53,6 +53,11 @@ export function createStudentServicesRouter(
     requireRoles('EXAM_OFFICER', 'ADMIN'),
     asyncHandler(controller.listExamOfficerTranscripts.bind(controller))
   );
+  r.get(
+    '/transcripts/exam-officer/history',
+    requireRoles('EXAM_OFFICER', 'ADMIN'),
+    asyncHandler(controller.listExamOfficerTranscriptHistory.bind(controller))
+  );
   r.post(
     '/transcripts/:id/fulfill',
     requireRoles('EXAM_OFFICER', 'ADMIN'),

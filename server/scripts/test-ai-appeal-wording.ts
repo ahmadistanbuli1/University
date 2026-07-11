@@ -1,0 +1,18 @@
+import { loadEnv } from '../src/config.js';
+import { AiService } from '../src/domains/ai/ai.service.js';
+
+const env = loadEnv();
+const ai = new AiService(env);
+
+const result = await ai.suggestAppealWording({
+  reason: 'درجتي ناقصة والتصحيح كان غلط',
+  courseName: 'برمجة الويب',
+  language: 'ar',
+});
+
+console.log('length:', result.suggestedReason.length);
+console.log('suggested:', result.suggestedReason);
+
+if (result.suggestedReason.length < 20) {
+  throw new Error('Suggested reason too short');
+}

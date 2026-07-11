@@ -2,11 +2,12 @@ import { Calendar, ChevronLeft, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useNewsDetailQuery } from '../api/hooks.js';
+import { NewsArticleAiSummary } from '../components/news/NewsArticleAiSummary.js';
 import { NewsGallery } from '../components/news/NewsGallery.js';
 import { Alert } from '../components/ui/Alert.js';
 import { LoadingState } from '../components/ui/LoadingState.js';
 import { NewsCover } from '../components/ui/NewsCover.js';
-import { newsCategoryLabel } from '../lib/news-categories.js';
+import { newsCategoryLabel, newsScopeBadge } from '../lib/news-categories.js';
 import { cn } from '../lib/cn.js';
 
 function formatLongDate(iso: string) {
@@ -32,9 +33,10 @@ function ArticleBody({ content }: { content: string }) {
 
 type NewsDetailPageProps = {
   id: string;
+  backTo?: string;
 };
 
-export function NewsDetailPage({ id }: NewsDetailPageProps) {
+export function NewsDetailPage({ id, backTo = '/news' }: NewsDetailPageProps) {
   const { t } = useTranslation('nav');
   const { data, isLoading, isError } = useNewsDetailQuery(id);
 
@@ -49,7 +51,7 @@ export function NewsDetailPage({ id }: NewsDetailPageProps) {
     imageUrl?: string | null;
     category?: string;
     createdAt: string;
-    author?: { name?: string };
+    author?: { name?: string; role?: string };
     college?: { name?: string } | null;
     galleryImages?: Array<{ id: string; imageUrl: string }>;
   };
@@ -57,7 +59,7 @@ export function NewsDetailPage({ id }: NewsDetailPageProps) {
   return (
     <article className="mx-auto min-w-0 w-full max-w-4xl">
       <Link
-        to="/news"
+        to={backTo}
         className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline dark:text-brand-light"
       >
         <ChevronLeft className="size-4" aria-hidden />
@@ -83,7 +85,7 @@ export function NewsDetailPage({ id }: NewsDetailPageProps) {
             </span>
           ) : (
             <span className="rounded-full bg-zinc-100 px-3 py-1 dark:bg-white/10">
-              {t('news.universityWide')}
+              {newsScopeBadge(article, t)}
             </span>
           )}
         </div>
@@ -109,6 +111,8 @@ export function NewsDetailPage({ id }: NewsDetailPageProps) {
           ) : null}
         </div>
       </header>
+
+      <NewsArticleAiSummary newsId={article.id} content={article.content} className="mt-8" />
 
       <div className="mt-8 min-w-0 max-w-full">
         <ArticleBody content={article.content} />

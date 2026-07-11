@@ -6,21 +6,17 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-const academicYearPattern = /^\d{4}-\d{4}$/;
-
-export const registerSchema = z.object({
-  name: z.string().min(1).max(120),
-  email: z.string().email(),
-  password: passwordSchema,
-  departmentId: z.string().uuid(),
-  academicNumber: z
-    .string()
-    .min(3)
-    .max(32)
-    .regex(/^[A-Za-z0-9-]+$/, 'Academic number: letters, numbers, and hyphens only'),
-  currentSemester: z.coerce.number().int().min(1).max(10),
-  academicYear: z
-    .string()
-    .regex(academicYearPattern, 'Use format YYYY-YYYY (e.g. 2025-2026)')
-    .optional(),
-});
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1),
+    newPassword: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((d) => d.currentPassword !== d.newPassword, {
+    message: 'New password must differ from current password',
+    path: ['newPassword'],
+  });

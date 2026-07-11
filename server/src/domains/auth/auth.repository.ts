@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 
 export class AuthRepository {
   constructor(private readonly db: PrismaClient) {}
@@ -17,8 +17,11 @@ export class AuthRepository {
     });
   }
 
-  createUser(data: Prisma.UserCreateInput) {
-    return this.db.user.create({ data });
+  updatePassword(userId: string, passwordHash: string) {
+    return this.db.user.update({
+      where: { id: userId },
+      data: { password: passwordHash },
+    });
   }
 
   findDepartmentById(id: string) {

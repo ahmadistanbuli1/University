@@ -208,6 +208,36 @@ export class NotificationDispatchService {
     });
   }
 
+  async notifyPasswordResetRequested(studentName: string) {
+    await this.notifyRoles(['AFFAIRS', 'ADMIN'], {
+      kind: 'PASSWORD_RESET_REQUEST',
+      title: 'Password reset request',
+      body: `${studentName} submitted a password reset request with ID photos`,
+      linkPath: '/affairs/password-resets',
+      meta: { studentName },
+    });
+  }
+
+  async notifyPasswordResetApproved(userId: string) {
+    await this.notifyUser(userId, {
+      kind: 'PASSWORD_RESET_APPROVED',
+      title: 'Password reset approved',
+      body: 'Your identity was verified. Set a new password using your verification code on the reset page.',
+      linkPath: '/reset-password',
+      meta: {},
+    });
+  }
+
+  async notifyPasswordResetRejected(userId: string) {
+    await this.notifyUser(userId, {
+      kind: 'PASSWORD_RESET_REJECTED',
+      title: 'Password reset rejected',
+      body: 'Your password reset request was rejected. Contact Student Affairs for details.',
+      linkPath: '/forgot-password',
+      meta: {},
+    });
+  }
+
   async notifyDiscountResolved(userId: string, status: 'APPROVED' | 'REJECTED') {
     await this.notifyUser(userId, {
       kind: 'DISCOUNT_RESOLVED',

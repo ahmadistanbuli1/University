@@ -17,10 +17,10 @@ export const authLoginLimiter = rateLimit({
   message: { error: 'Too many login attempts, please try again later' },
 });
 
-export const authRegisterLimiter = rateLimit({
+export const authPasswordResetLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: 10,
+  max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many registration attempts, please try again later' },
+  message: { error: 'Too many password reset requests, please try again later' },
 });

@@ -1,7 +1,7 @@
 import type { NewsCategory, Prisma, PrismaClient } from '@prisma/client';
 
 const listInclude = {
-  author: { select: { id: true, name: true } },
+  author: { select: { id: true, name: true, role: true } },
   college: { select: { id: true, name: true } },
 } as const;
 
@@ -106,5 +106,33 @@ export class NewsRepository {
 
   delete(id: string) {
     return this.db.news.delete({ where: { id } });
+  }
+
+  listByAuthor(authorId: string, page: number, pageSize: number) {
+    const skip = (page - 1) * pageSize;
+    const where: Prisma.NewsWhereInput = { authorId };
+
+    return Promise.all([
+      this.db.news.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          title: true,
+          summary: true,
+          imageUrl: true,
+          category: true,
+          enablePayNow: true,
+          tuitionSemesterKey: true,
+          collegeId: true,
+          createdAt: true,
+          author: listInclude.author,
+          college: listInclude.college,
+        },
+      }),
+      this.db.news.count({ where }),
+    ]);
   }
 }

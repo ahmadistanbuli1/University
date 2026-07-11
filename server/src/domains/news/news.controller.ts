@@ -25,6 +25,12 @@ export class NewsController {
     res.json(item);
   };
 
+  listMine = async (req: Request, res: Response) => {
+    const q = newsPaginationSchema.parse(req.query);
+    const data = await this.news.listMine(req.authUser!.id, q.page, q.pageSize);
+    res.json(data);
+  };
+
   create = async (req: Request, res: Response) => {
     const uploads = parseNewsMultipartUploads(req);
     const body = parseNewsFormBody({

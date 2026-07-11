@@ -88,22 +88,25 @@ export function AffairsDashboardPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title={t('affairs.statsTotalStudents')} value={data.totalStudents} icon={Users} />
+        <StatCard title={t('affairs.statsTotalStudents')} value={data.totalStudents} icon={Users} tone="brand" />
         <StatCard
           title={t('affairs.statsRecentStudents')}
           value={data.recentlyRegistered}
           icon={UserPlus}
+          tone="emerald"
           hint={t('affairs.statsRecentHint')}
         />
         <StatCard
           title={t('affairs.statsPendingClearances')}
           value={data.pendingClearances}
           icon={GraduationCap}
+          tone="amber"
         />
         <StatCard
           title={t('affairs.statsPendingTranscripts')}
           value={data.pendingTranscripts}
           icon={BarChart3}
+          tone="sky"
         />
       </div>
 

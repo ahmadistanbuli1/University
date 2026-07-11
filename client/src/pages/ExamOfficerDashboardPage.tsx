@@ -31,11 +31,13 @@ export function ExamOfficerDashboardPage() {
           title={t('examOfficer.pendingGeneration')}
           value={transcriptQueue.length}
           icon={FileBadge}
+          tone="brand"
         />
         <StatCard
           title={t('examOfficer.pendingGrades')}
           value={gradeQueue.length}
           icon={ClipboardList}
+          tone="violet"
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

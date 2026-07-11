@@ -629,6 +629,124 @@ export class GradeSubmissionsService {
 
 
 
+  async listExamOfficerGradeHistory(
+
+    userId: string,
+
+    role: UserRole,
+
+    page: number,
+
+    pageSize: number
+
+  ) {
+
+    if (role !== 'EXAM_OFFICER' && role !== 'ADMIN') {
+
+      throw new AppError(403, 'Forbidden');
+
+    }
+
+    if (!this.audit) {
+
+      return { items: [], total: 0, page, pageSize };
+
+    }
+
+    const actions = [
+
+      'PUBLISH_PRACTICAL_GRADES',
+
+      'PUBLISH_THEORY_GRADES',
+
+      'REJECT_GRADE_SUBMISSION',
+
+      'UPDATE_PRACTICAL_GRADE_SUBMISSION',
+
+      'UPDATE_THEORY_GRADE_SUBMISSION',
+
+    ];
+
+    const { items, total } = await this.audit.listMyActivityByActions(userId, {
+
+      page,
+
+      pageSize,
+
+      actions,
+
+      entity: 'grade_submissions',
+
+    });
+
+    const submissions = await this.repo.findManyByIds(items.map((i) => i.entityId));
+
+    const byId = new Map(submissions.map((s) => [s.id, s]));
+
+    return {
+
+      items: items.map((log) => {
+
+        const sub = byId.get(log.entityId);
+
+        const details = log.details as {
+
+          rejectionReason?: string;
+
+          courseName?: string;
+
+          phase?: string;
+
+        } | null;
+
+        const courseName = sub?.facultyCourse?.course?.name ?? details?.courseName ?? '—';
+
+        const facultyName = sub?.facultyCourse?.faculty?.name ?? '—';
+
+        const phase = sub?.phase ?? details?.phase ?? '';
+
+        const rejectionReason =
+
+          log.action === 'REJECT_GRADE_SUBMISSION'
+
+            ? sub?.rejectionReason ?? details?.rejectionReason ?? null
+
+            : null;
+
+        return {
+
+          id: log.id,
+
+          action: log.action,
+
+          createdAt: log.createdAt.toISOString(),
+
+          entityId: log.entityId,
+
+          courseName,
+
+          facultyName,
+
+          phase,
+
+          rejectionReason,
+
+        };
+
+      }),
+
+      total,
+
+      page,
+
+      pageSize,
+
+    };
+
+  }
+
+
+
   async getById(id: string, role: UserRole, userId: string) {
 
     const submission = await this.repo.findById(id);
@@ -879,7 +997,15 @@ export class GradeSubmissionsService {
 
         entityId: id,
 
-        details: { studentCount: submission.lines.length },
+        details: {
+
+          studentCount: submission.lines.length,
+
+          courseName: submission.facultyCourse.course.name,
+
+          phase: submission.phase,
+
+        },
 
       });
 
@@ -973,7 +1099,15 @@ export class GradeSubmissionsService {
 
       entityId: id,
 
-      details: { studentCount: submission.lines.length },
+      details: {
+
+        studentCount: submission.lines.length,
+
+        courseName: submission.facultyCourse.course.name,
+
+        phase: submission.phase,
+
+      },
 
     });
 
@@ -1036,6 +1170,16 @@ export class GradeSubmissionsService {
       entity: 'grade_submissions',
 
       entityId: id,
+
+      details: {
+
+        rejectionReason,
+
+        courseName: submission.facultyCourse.course.name,
+
+        phase: submission.phase,
+
+      },
 
     });
 
