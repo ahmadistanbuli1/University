@@ -1,8 +1,8 @@
+import { memo, useEffect, useId, useMemo, useRef } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
-import { useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from './Button.js';
-import { NewsCover } from './NewsCover.js';
+import { resolveMediaUrl } from '../../lib/mediaUrl.js';
 import { cn } from '../../lib/cn.js';
 
 type NewsImageUploadProps = {
@@ -15,7 +15,16 @@ type NewsImageUploadProps = {
   disabled?: boolean;
 };
 
-export function NewsImageUpload({
+function fileIdentity(file: File | null): string {
+  if (!file) return '';
+  return `${file.name}\0${file.size}\0${file.lastModified}`;
+}
+
+/**
+ * Local cover upload with a stable object URL.
+ * Memoized so parent form re-renders (e.g. AI watches) do not remount the preview.
+ */
+export const NewsImageUpload = memo(function NewsImageUpload({
   file,
   onFileChange,
   previewUrl,
@@ -26,9 +35,23 @@ export function NewsImageUpload({
   const { t } = useTranslation('nav');
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const identity = fileIdentity(file);
 
-  const objectPreview = file ? URL.createObjectURL(file) : null;
-  const displaySrc = objectPreview ?? (previewCleared ? null : previewUrl ?? null);
+  const objectPreview = useMemo(() => {
+    if (!file) return null;
+    return URL.createObjectURL(file);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- key by file identity
+  }, [identity]);
+
+  useEffect(() => {
+    return () => {
+      if (objectPreview) URL.revokeObjectURL(objectPreview);
+    };
+  }, [objectPreview]);
+
+  const serverSrc =
+    !previewCleared && previewUrl ? resolveMediaUrl(previewUrl) : null;
+  const displaySrc = objectPreview ?? serverSrc;
 
   return (
     <div className="flex flex-col gap-2">
@@ -37,7 +60,18 @@ export function NewsImageUpload({
       </span>
       {displaySrc ? (
         <div className="relative overflow-hidden rounded-2xl border border-zinc-200/90 dark:border-white/10">
-          <NewsCover imageUrl={displaySrc} alt={t('news.coverPreviewAlt')} heightClass="h-44" />
+          <div className="relative h-44 w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+            <img
+              key={displaySrc}
+              src={displaySrc}
+              alt={t('news.coverPreviewAlt')}
+              className="h-full w-full object-cover object-center"
+              // Eager + sync avoids flash when parent re-renders the tree
+              loading="eager"
+              decoding="sync"
+              draggable={false}
+            />
+          </div>
           <div className="absolute end-2 top-2 flex gap-2">
             <Button
               type="button"
@@ -106,4 +140,4 @@ export function NewsImageUpload({
       />
     </div>
   );
-}
+});

@@ -9,35 +9,48 @@ const AUTH_PATHS = new Set(['/login', '/forgot-password', '/reset-password']);
 export function PublicLayout() {
   const { pathname } = useLocation();
   const isAuthPage = AUTH_PATHS.has(pathname);
+  const isHomePage = pathname === '/';
 
   return (
     <div
       className={cn(
         'relative flex min-h-screen flex-col overflow-x-hidden',
-        'bg-zinc-50 dark:bg-zinc-950',
-        'before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(2,86,146,0.12),transparent_50%)]',
-        'dark:before:bg-[radial-gradient(ellipse_100%_70%_at_80%_0%,rgba(3,136,190,0.15),transparent_55%)]'
+        'before:pointer-events-none before:absolute before:inset-0',
+        isAuthPage
+          ? cn(
+              'bg-[#f7fbfe] dark:bg-zinc-950',
+              'before:bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(2,86,146,0.07),transparent_55%)]',
+              'dark:before:bg-none'
+            )
+          : isHomePage
+            ? cn('bg-zinc-50 dark:bg-zinc-950', 'before:bg-none')
+            : cn(
+                'bg-zinc-50 dark:bg-zinc-950',
+                'before:bg-[radial-gradient(ellipse_120%_80%_at_50%_-20%,rgba(2,86,146,0.12),transparent_50%)]',
+                'dark:before:bg-none'
+              )
       )}
     >
+      {!isAuthPage && !isHomePage ? (
+        <div
+          className="pointer-events-none absolute inset-0 z-0 overflow-x-hidden"
+          aria-hidden
+        >
+          <div className="home-float-orb home-float-orb-blue absolute start-[-4rem] top-32 size-56 rounded-full bg-brand/35 blur-3xl sm:start-[-6rem] sm:size-72 lg:size-96" />
+          <div className="home-float-orb home-float-orb-orange absolute end-[-3rem] top-[28rem] size-48 rounded-full bg-brand-secondary/35 blur-3xl sm:end-[-5rem] sm:size-64 lg:size-80" />
+        </div>
+      ) : null}
       <PublicNavbar />
       <main
         className={cn(
-          'relative z-10 mx-auto flex w-full flex-1 flex-col px-4 sm:px-6',
-          isAuthPage ? 'max-w-6xl pb-4 pt-4 sm:pt-6' : 'max-w-6xl pb-10 pt-2 sm:pt-4'
+          'relative z-10 mx-auto flex w-full flex-1 flex-col',
+          isAuthPage
+            ? 'max-w-6xl px-4 pb-4 pt-4 sm:px-6 sm:pt-6'
+            : isHomePage
+              ? 'max-w-none pb-10 pt-0'
+              : 'max-w-6xl px-4 pb-10 pt-2 sm:px-6 sm:pt-4'
         )}
       >
-        {!isAuthPage ? (
-          <>
-            <div
-              className="home-float-orb home-float-orb-blue pointer-events-none absolute -start-16 top-32 -z-0 size-56 rounded-full bg-brand/35 blur-3xl sm:size-72"
-              aria-hidden
-            />
-            <div
-              className="home-float-orb home-float-orb-orange pointer-events-none absolute -end-12 top-[28rem] -z-0 size-48 rounded-full bg-brand-secondary/35 blur-3xl sm:size-64"
-              aria-hidden
-            />
-          </>
-        ) : null}
         <Outlet />
       </main>
       {isAuthPage ? (
@@ -50,7 +63,9 @@ export function PublicLayout() {
           </p>
         </footer>
       ) : (
-        <PublicFooter />
+        <div className="relative z-10">
+          <PublicFooter />
+        </div>
       )}
       {!isAuthPage ? <FaqChatWidget /> : null}
     </div>

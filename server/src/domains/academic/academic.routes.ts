@@ -33,5 +33,15 @@ export function createAcademicRouter(controller: AcademicController, authenticat
     requireRoles('FACULTY', 'ADMIN'),
     asyncHandler(controller.analytics.bind(controller))
   );
+  r.get(
+    '/exam-officer/students/:studentId/gradebook',
+    requireRoles('EXAM_OFFICER', 'ADMIN'),
+    asyncHandler(controller.examOfficerStudentGradeBook.bind(controller))
+  );
+  r.put(
+    '/exam-officer/students/:studentId/grades',
+    requireRoles('EXAM_OFFICER', 'ADMIN'),
+    asyncHandler(controller.saveExamOfficerStudentGrades.bind(controller))
+  );
   return r;
 }

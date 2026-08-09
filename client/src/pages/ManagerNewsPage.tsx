@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { useCreateNewsMutation, useMeQuery } from '../api/hooks.js';
 import { NewsGalleryUpload } from '../components/news/NewsGalleryUpload.js';
-import { NewsSummaryAiButton } from '../components/news/NewsSummaryAiButton.js';
+import { NewsSummaryAiControls } from '../components/news/NewsSummaryAiControls.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
 import { Card } from '../components/ui/Card.js';
@@ -42,8 +42,8 @@ export function ManagerNewsPage() {
     register,
     handleSubmit,
     reset,
-    watch,
     setValue,
+    control,
     formState: { errors },
   } = useForm<ManagerNewsForm>({
     resolver: zodResolver(managerNewsSchema),
@@ -55,9 +55,6 @@ export function ManagerNewsPage() {
       category: 'ANNOUNCEMENT',
     },
   });
-
-  const content = watch('content');
-  const title = watch('title');
 
   return (
     <section className="flex flex-col gap-6">
@@ -104,15 +101,7 @@ export function ManagerNewsPage() {
             <Textarea rows={8} aria-invalid={!!errors.content} {...register('content')} />
           </Field>
           <Field label={t('news.summary')} error={errors.summary?.message}>
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <NewsSummaryAiButton
-                content={content ?? ''}
-                title={title}
-                onSummary={(s) => setValue('summary', s, { shouldValidate: true, shouldDirty: true })}
-                disabled={create.isPending}
-              />
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
-            </div>
+            <NewsSummaryAiControls control={control} setValue={setValue} disabled={create.isPending} />
             <Textarea rows={3} aria-invalid={!!errors.summary} {...register('summary')} />
           </Field>
           <NewsGalleryUpload

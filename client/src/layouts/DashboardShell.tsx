@@ -63,13 +63,13 @@ export function DashboardShell({ titleKey, navItems, showFaqChat }: DashboardShe
         'dark:after:bg-[radial-gradient(ellipse_60%_35%_at_100%_100%,rgba(139,92,246,0.15),transparent_45%)]'
       )}
     >
-      <header className="fixed inset-x-0 top-0 z-50 flex flex-wrap items-center gap-2 border-b border-zinc-200/50 bg-white/75 px-3 py-2.5 shadow-sm backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-zinc-950/75 supports-[backdrop-filter]:bg-white/65 dark:supports-[backdrop-filter]:bg-zinc-950/65 sm:gap-3 sm:px-5">
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center gap-2 border-b border-zinc-200/50 bg-white/75 px-3 py-2.5 shadow-sm backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-zinc-950/75 supports-[backdrop-filter]:bg-white/65 dark:supports-[backdrop-filter]:bg-zinc-950/65 sm:gap-3 sm:px-5">
+        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-3">
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="hidden rounded-2xl border border-zinc-200/80 bg-white/90 px-2.5 py-2 text-brand shadow-sm hover:bg-brand/5 hover:text-brand-dark dark:border-white/10 dark:bg-white/5 dark:text-brand-light dark:hover:bg-brand/15 dark:hover:text-white md:inline-flex"
+            className="hidden shrink-0 rounded-2xl border border-zinc-200/80 bg-white/90 px-2.5 py-2 text-brand shadow-sm hover:bg-brand/5 hover:text-brand-dark dark:border-white/10 dark:bg-white/5 dark:text-brand-light dark:hover:bg-brand/15 dark:hover:text-white md:inline-flex"
             onClick={toggle}
             aria-expanded={!collapsed}
             aria-label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
@@ -87,23 +87,23 @@ export function DashboardShell({ titleKey, navItems, showFaqChat }: DashboardShe
             className="hidden size-11 shrink-0 rounded-2xl object-contain shadow-md sm:block"
             aria-hidden
           />
-          <div className="min-w-0 sm:ps-0">
-            <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:tracking-[0.2em]">
               {t('labels.workspace')}
             </p>
-            <p className="truncate text-sm font-black text-zinc-900 dark:text-white sm:text-base">
+            <p className="truncate text-sm font-black leading-snug text-zinc-900 dark:text-white sm:text-base">
               {t(titleKey)}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <LanguageSwitcher />
           {user ? <NotificationBell /> : null}
           {user ? (
-            <div className="flex items-center gap-2 rounded-2xl border border-zinc-200/80 bg-white/90 py-1 pe-1 ps-2.5 dark:border-white/10 dark:bg-white/5">
+            <div className="flex items-center gap-2 rounded-2xl border border-zinc-200/80 bg-white/90 py-1 pe-1 ps-1.5 dark:border-white/10 dark:bg-white/5 sm:ps-2.5">
               <span
-                className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-light text-xs font-black text-white shadow-md"
+                className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-light text-xs font-black text-white shadow-md sm:size-9"
                 aria-hidden
               >
                 {initial}
@@ -116,7 +116,7 @@ export function DashboardShell({ titleKey, navItems, showFaqChat }: DashboardShe
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-2xl border border-zinc-200/80 bg-white/90 px-3 py-2 text-zinc-700 shadow-sm hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-white/5 dark:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-white"
+            className="shrink-0 rounded-2xl border border-zinc-200/80 bg-white/90 px-2.5 py-2 text-zinc-700 shadow-sm hover:bg-zinc-100 hover:text-zinc-900 dark:border-white/10 dark:bg-white/5 dark:text-zinc-100 dark:hover:bg-white/10 dark:hover:text-white sm:px-3"
             onClick={() => {
               void logoutSession()
                 .catch(() => undefined)
@@ -143,7 +143,7 @@ export function DashboardShell({ titleKey, navItems, showFaqChat }: DashboardShe
           return (
             <div key={item.to} className="flex shrink-0 flex-col gap-1">
               {item.sectionLabelKey ? (
-                <span className="px-1 pt-1 text-[10px] font-extrabold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+                <span className="whitespace-nowrap px-1 pt-1 text-[10px] font-extrabold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
                   {t(item.sectionLabelKey)}
                 </span>
               ) : null}
@@ -161,7 +161,7 @@ export function DashboardShell({ titleKey, navItems, showFaqChat }: DashboardShe
                 }
               >
                 <Icon className="size-4 shrink-0" strokeWidth={1.85} aria-hidden />
-                <span className="max-w-[7.5rem] truncate">{t(item.labelKey)}</span>
+                <span className="whitespace-nowrap">{t(item.labelKey)}</span>
               </NavLink>
             </div>
           );

@@ -42,4 +42,38 @@ describe('buildTranscriptPdfData', () => {
     expect(data.gpa).toBe(85);
     expect(data.universityName).toBe('AlShamal Private University');
   });
+
+  it('localizes Arabic labels when language is ar', () => {
+    const data = buildTranscriptPdfData(
+      {
+        academicNumber: 'STU-001',
+        academicYear: '2025-2026',
+        currentSemester: 7,
+        user: { name: 'طالب تجريبي' },
+        department: {
+          name: 'هندسة المعلومات',
+          college: { name: 'كلية هندسة المعلومات' },
+        },
+        curriculumGrades: [
+          {
+            practicalScore: { toString: () => '32' },
+            theoryScore: { toString: () => '48' },
+            curriculumCourse: {
+              studyYear: 1,
+              term: 'FIRST',
+              name: 'برمجة',
+              sortOrder: 0,
+            },
+          },
+        ],
+      },
+      'ar'
+    );
+
+    expect(data.universityName).toBe('جامعة الشمال الخاصة');
+    expect(data.studyYearLabel).toMatch(/^السنة/);
+    expect(data.rows[0]!.termLabel).toBe('الفصل الأول');
+    expect(data.rows[0]!.status).toBe('ناجح');
+    expect(data.language).toBe('ar');
+  });
 });

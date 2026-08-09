@@ -212,7 +212,12 @@ export class StudentServicesService {
     return updated;
   }
 
-  async fulfillTranscript(processorUserId: string, role: UserRole, id: string) {
+  async fulfillTranscript(
+    processorUserId: string,
+    role: UserRole,
+    id: string,
+    language: 'ar' | 'en'
+  ) {
     if (role !== 'EXAM_OFFICER' && role !== 'ADMIN') {
       throw new AppError(403, 'Forbidden');
     }
@@ -229,28 +234,31 @@ export class StudentServicesService {
       throw new AppError(400, 'No graded courses on record for this student');
     }
 
-    const pdfData = buildTranscriptPdfData({
-      academicNumber: tr.student.academicNumber,
-      academicYear: tr.student.academicYear,
-      currentSemester: tr.student.currentSemester,
-      user: { name: tr.student.user.name },
-      department: {
-        name: tr.student.department.name,
-        college: { name: tr.student.department.college.name },
+    const pdfData = buildTranscriptPdfData(
+      {
+        academicNumber: tr.student.academicNumber,
+        academicYear: tr.student.academicYear,
+        currentSemester: tr.student.currentSemester,
+        user: { name: tr.student.user.name },
+        department: {
+          name: tr.student.department.name,
+          college: { name: tr.student.department.college.name },
+        },
+        curriculumGrades: tr.student.curriculumGrades.map((g) => ({
+          practicalScore: g.practicalScore!,
+          theoryScore: g.theoryScore!,
+          curriculumCourse: g.curriculumCourse,
+        })),
       },
-      curriculumGrades: tr.student.curriculumGrades.map((g) => ({
-        practicalScore: g.practicalScore!,
-        theoryScore: g.theoryScore!,
-        curriculumCourse: g.curriculumCourse,
-      })),
-    });
+      language
+    );
     const fileName = `transcript-${id}.pdf`;
     const transcriptsDir = path.join(this.uploadDir, 'private', 'transcripts');
     if (!fs.existsSync(transcriptsDir)) {
       fs.mkdirSync(transcriptsDir, { recursive: true });
     }
     const absolutePath = path.join(transcriptsDir, fileName);
-    await generateTranscriptPdf(pdfData, absolutePath);
+    await generateTranscriptPdf(pdfData, absolutePath, language);
 
     const filePath = `/uploads/private/transcripts/${fileName}`;
     const updated = await this.repo.updateTranscript(id, {
@@ -266,6 +274,7 @@ export class StudentServicesService {
       entityId: id,
       details: {
         filePath,
+        language,
         studentName: tr.student.user.name,
         studentEmail: tr.student.user.email,
       },
@@ -448,10 +457,17 @@ export class StudentServicesService {
       userName: name,
     });
 
-    if (updates.departmentId && updates.departmentId !== student.departmentId) {
+    const departmentChanged =
+      Boolean(updates.departmentId) && updates.departmentId !== student.departmentId;
+    const semesterChanged =
+      updates.currentSemester != null && updates.currentSemester !== student.currentSemester;
+    const academicYearChanged =
+      Boolean(updates.academicYear) && updates.academicYear !== student.academicYear;
+
+    if (departmentChanged || semesterChanged || academicYearChanged) {
       await syncStudentDepartmentEnrollments(prisma, {
         studentId,
-        departmentId: updates.departmentId,
+        departmentId: updates.departmentId ?? student.departmentId,
         academicYear: updates.academicYear ?? student.academicYear,
       });
     }
@@ -729,7 +745,12 @@ export class StudentServicesService {
     return updated;
   }
 
-  async deliverClearance(processorUserId: string, role: UserRole, id: string) {
+  async deliverClearance(
+    processorUserId: string,
+    role: UserRole,
+    id: string,
+    language: 'ar' | 'en'
+  ) {
     if (role !== 'AFFAIRS' && role !== 'ADMIN') {
       throw new AppError(403, 'Forbidden');
     }
@@ -762,7 +783,8 @@ export class StudentServicesService {
         currentSemester: row.student.currentSemester,
         issuedAt,
       },
-      absolutePath
+      absolutePath,
+      language
     );
 
     const filePath = `/uploads/private/clearances/${fileName}`;
@@ -778,7 +800,7 @@ export class StudentServicesService {
       action: 'DELIVER_CLEARANCE',
       entity: 'clearance_certificate_requests',
       entityId: id,
-      details: { filePath },
+      details: { filePath, language },
     });
     await this.notify?.notifyClearanceReady(row.student.userId);
     return updated;

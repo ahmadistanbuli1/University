@@ -152,11 +152,41 @@
   "footerAbout": "A unified digital portal for students and staff — news, library, grades, and student affairs.",
   "footerLinksTitle": "Quick links",
   "footerContactTitle": "Contact",
-  "footerAddress": "Syria — Aleppo",
+  "footerAddress": "Syria, Idlib — Sarmada, next to the commercial market",
   "footerPhone": "+963 XXX XXX XXX",
-  "footerEmail": "info@spu.edu.sy",
+  "footerEmail": "info@al-shamal.edu.sy",
   "footerRights": "All rights reserved",
   "footerTagline": "Shamal Private University · SPU",
   "footerFacebook": "Facebook",
-  "footerInstagram": "Instagram"
+  "footerInstagram": "Instagram",
+  "errors": {
+    "codeLabel": "Error {{code}}",
+    "back": "Go back",
+    "home": "Home page",
+    "dashboard": "My dashboard",
+    "400": {
+      "title": "Bad request",
+      "description": "The request could not be understood or was invalid. Check the link you used and try again."
+    },
+    "401": {
+      "title": "Unauthorized",
+      "description": "You need to sign in to access this page."
+    },
+    "403": {
+      "title": "Access denied",
+      "description": "You do not have permission to view this page with your current role."
+    },
+    "404": {
+      "title": "Page not found",
+      "description": "This address does not exist or was moved. Check the URL or return to a safe page."
+    },
+    "500": {
+      "title": "Server error",
+      "description": "Something went wrong on our side. Please try again later."
+    },
+    "default": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. You can go back or open the home page."
+    }
+  }
 }

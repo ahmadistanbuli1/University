@@ -1,11 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { parseCourseStudyMeta } from './course-code.js';
 import { normalizeOfferingTerm } from './study-term.js';
-import {
-  isCourseReachable,
-  isGradeEntryOpenForTerm,
-  studyYearFromSemester,
-} from '../domains/academic/study-plan.js';
+import { studyYearFromSemester } from '../domains/academic/study-plan.js';
 
 const DEFAULT_FACULTY_EMAIL = 'faculty@university.edu';
 const DEFAULT_OFFERING_SEMESTER = 'SECOND';
@@ -113,7 +109,8 @@ export async function ensureFacultyOfferingsForDepartment(
 }
 
 /**
- * Enroll the student in reachable courses for their current term (second semester in demo data).
+ * Enroll the student in all courses for their current study year (FIRST + SECOND terms).
+ * Course codes must follow the plan pattern `…-Y{n}-S1|S2-…`.
  */
 export async function syncStudentDepartmentEnrollments(
   prisma: PrismaClient,
@@ -127,22 +124,33 @@ export async function syncStudentDepartmentEnrollments(
   const semesterLabel = input.semesterLabel ?? DEFAULT_OFFERING_SEMESTER;
 
   await ensureDepartmentCoursesFromCurriculum(prisma, input.departmentId);
+  await ensureFacultyOfferingsForDepartment(
+    prisma,
+    input.departmentId,
+    input.academicYear,
+    semesterLabel
+  );
 
   const student = await prisma.student.findUniqueOrThrow({
     where: { id: input.studentId },
     select: { currentSemester: true },
   });
 
+  const studyYear = studyYearFromSemester(student.currentSemester);
+
   const courses = await prisma.course.findMany({
     where: { departmentId: input.departmentId },
     select: { id: true, code: true },
   });
 
+  const courseById = new Map(courses.map((c) => [c.id, c]));
   const eligibleCourseIds = new Set<string>();
+
   for (const course of courses) {
     const meta = parseCourseStudyMeta(course.code);
-    if (!meta || !isGradeEntryOpenForTerm(meta.term)) continue;
-    if (!isCourseReachable(student.currentSemester, meta.studyYear, meta.term)) continue;
+    if (!meta) continue;
+    // Link every course belonging to the student's current study year.
+    if (meta.studyYear !== studyYear) continue;
     eligibleCourseIds.add(course.id);
   }
 
@@ -151,13 +159,14 @@ export async function syncStudentDepartmentEnrollments(
     select: { id: true, courseId: true },
   });
 
+  // Only prune current-year enrollments that are no longer eligible (keep other years).
   for (const row of existingEnrollments) {
-    if (!eligibleCourseIds.has(row.courseId)) {
+    const course = courseById.get(row.courseId);
+    const meta = course ? parseCourseStudyMeta(course.code) : null;
+    if (meta?.studyYear === studyYear && !eligibleCourseIds.has(row.courseId)) {
       await prisma.enrollment.delete({ where: { id: row.id } });
     }
   }
-
-  const courseById = new Map(courses.map((c) => [c.id, c]));
 
   for (const courseId of eligibleCourseIds) {
     const course = courseById.get(courseId);
@@ -174,10 +183,10 @@ export async function syncStudentDepartmentEnrollments(
           academicYear: input.academicYear,
         },
       });
-    } else if (existing.semester !== term) {
+    } else if (existing.semester !== term || existing.academicYear !== input.academicYear) {
       await prisma.enrollment.update({
         where: { id: existing.id },
-        data: { semester: term },
+        data: { semester: term, academicYear: input.academicYear },
       });
     }
   }

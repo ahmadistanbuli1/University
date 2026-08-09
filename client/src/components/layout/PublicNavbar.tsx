@@ -82,11 +82,12 @@ export function PublicNavbar() {
           <div
             className={cn(
               'mx-auto flex max-w-6xl items-center gap-3 px-3 py-2.5 sm:px-5 sm:py-3',
-              'border bg-white/90 backdrop-blur-xl backdrop-saturate-150 dark:bg-zinc-950/90',
-              'transition-[border-radius,box-shadow,border-color] duration-300 ease-out',
+              'border border-zinc-200/60 bg-white/55 backdrop-blur-xl backdrop-saturate-150',
+              'dark:border-white/10 dark:bg-zinc-950/45',
+              'transition-[border-radius,box-shadow,border-color,background-color] duration-300 ease-out',
               docked
-                ? 'rounded-none border-x-0 border-t-0 border-zinc-200/70 shadow-sm dark:border-white/10'
-                : 'rounded-2xl border-zinc-200/80 shadow-[0_10px_40px_-14px_rgba(2,86,146,0.35)] dark:border-white/15 dark:shadow-[0_10px_40px_-14px_rgba(0,0,0,0.55)]'
+                ? 'rounded-none border-x-0 border-t-0 shadow-sm'
+                : 'rounded-2xl shadow-[0_10px_40px_-14px_rgba(2,86,146,0.18)] dark:shadow-[0_10px_40px_-14px_rgba(0,0,0,0.55)]'
             )}
           >
             <Link
@@ -124,12 +125,12 @@ export function PublicNavbar() {
               </div>
             </nav>
 
-            <div className="ms-auto flex items-center gap-1.5 md:hidden">
+            <div className="ms-auto flex shrink-0 items-center gap-1 md:hidden">
               <ThemeToggle />
               <LanguageSwitcher />
               <button
                 type="button"
-                className="grid size-10 place-items-center rounded-xl border border-zinc-200/80 bg-white text-zinc-800 shadow-sm transition hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
+                className="grid size-9 shrink-0 place-items-center rounded-xl border border-zinc-200/80 bg-white text-zinc-800 shadow-sm transition hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 sm:size-10"
                 aria-expanded={open}
                 aria-controls="public-mobile-menu"
                 aria-label={open ? t('navMenuClose') : t('navMenuOpen')}

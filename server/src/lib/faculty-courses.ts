@@ -1,11 +1,12 @@
 import type { PrismaClient } from '@prisma/client';
-import { AppError } from '../utils/AppError.js';
 import { normalizeOfferingTerm } from './study-term.js';
 
 export const DEFAULT_FACULTY_OFFERING = {
   semester: 'SECOND',
   academicYear: '2025-2026',
 } as const;
+
+export const DEFAULT_FACULTY_EMAIL = 'faculty@university.edu';
 
 export type FacultyCourseConflict = {
   courseId: string;
@@ -38,11 +39,16 @@ export async function findFacultyCourseConflicts(
   const conflicts: FacultyCourseConflict[] = [];
 
   for (const courseId of uniqueIds) {
+    const course = await prisma.course.findUnique({
+      where: { id: courseId },
+      select: { code: true },
+    });
+    const term = normalizeOfferingTerm(semester, course?.code);
     const row = await prisma.facultyCourse.findFirst({
       where: {
         courseId,
         facultyId: { not: excludeFacultyId },
-        semester,
+        semester: term,
         academicYear,
       },
       include: {
@@ -58,7 +64,7 @@ export async function findFacultyCourseConflicts(
         facultyId: row.faculty.id,
         facultyName: row.faculty.name,
         facultyEmail: row.faculty.email,
-        semester,
+        semester: term,
         academicYear,
       });
     }
@@ -67,31 +73,43 @@ export async function findFacultyCourseConflicts(
   return conflicts;
 }
 
-export async function assertNoFacultyCourseConflicts(
+/**
+ * Prefer demo catch-all faculty, otherwise any other active faculty account.
+ * Used to rehome offerings without deleting student grades.
+ */
+async function resolveRehomeFacultyId(
   prisma: PrismaClient,
-  courseIds: string[],
-  excludeFacultyId: string,
-  semester = DEFAULT_FACULTY_OFFERING.semester,
-  academicYear = DEFAULT_FACULTY_OFFERING.academicYear
-) {
-  const conflicts = await findFacultyCourseConflicts(
-    prisma,
-    courseIds,
-    excludeFacultyId,
-    semester,
-    academicYear
-  );
-  if (conflicts.length === 0) return;
+  excludeFacultyId: string
+): Promise<string | null> {
+  const preferred = await prisma.user.findUnique({
+    where: { email: DEFAULT_FACULTY_EMAIL },
+    select: { id: true, active: true },
+  });
+  if (preferred && preferred.active && preferred.id !== excludeFacultyId) {
+    return preferred.id;
+  }
 
-  throw new AppError(
-    409,
-    formatFacultyCourseConflictMessage(conflicts),
-    'FACULTY_COURSE_CONFLICT',
-    { conflicts }
-  );
+  const other = await prisma.user.findFirst({
+    where: {
+      role: 'FACULTY',
+      active: true,
+      id: { not: excludeFacultyId },
+    },
+    orderBy: { email: 'asc' },
+    select: { id: true },
+  });
+  return other?.id ?? null;
 }
 
-/** Replace all course assignments for a faculty member. */
+/**
+ * Replace course teaching assignments for a faculty member without dropping grades.
+ *
+ * - Unassigned sections that still have exam results / grade submissions are rehomed
+ *   (facultyId update) so `exam_results` stay linked.
+ * - Empty sections may be deleted.
+ * - Newly assigned courses re-use an existing offering for course + year when present
+ *   (transfer ownership) so historical grades remain.
+ */
 export async function assignFacultyCourses(
   prisma: PrismaClient,
   facultyUserId: string,
@@ -100,26 +118,36 @@ export async function assignFacultyCourses(
   academicYear = DEFAULT_FACULTY_OFFERING.academicYear
 ) {
   const uniqueIds = [...new Set(courseIds)];
+  const desired = new Set(uniqueIds);
 
-  await assertNoFacultyCourseConflicts(
-    prisma,
-    uniqueIds,
-    facultyUserId,
-    semester,
-    academicYear
-  );
-
-  const existing = await prisma.facultyCourse.findMany({
+  const current = await prisma.facultyCourse.findMany({
     where: { facultyId: facultyUserId },
-    select: { id: true },
+    include: {
+      _count: { select: { examResults: true } },
+      gradeSubmission: { select: { id: true } },
+      course: { select: { code: true } },
+    },
   });
-  const existingIds = existing.map((r) => r.id);
-  if (existingIds.length > 0) {
-    await prisma.gradeAppeal.deleteMany({
-      where: { examResult: { facultyCourseId: { in: existingIds } } },
-    });
-    await prisma.examResult.deleteMany({ where: { facultyCourseId: { in: existingIds } } });
-    await prisma.facultyCourse.deleteMany({ where: { facultyId: facultyUserId } });
+
+  const rehomeId = await resolveRehomeFacultyId(prisma, facultyUserId);
+
+  for (const fc of current) {
+    if (desired.has(fc.courseId)) continue;
+
+    const hasStudentOrWorkflowData = fc._count.examResults > 0 || fc.gradeSubmission != null;
+
+    if (hasStudentOrWorkflowData) {
+      if (rehomeId) {
+        await prisma.facultyCourse.update({
+          where: { id: fc.id },
+          data: { facultyId: rehomeId },
+        });
+      }
+      // No alternate faculty: keep assignment so grades remain intact.
+      continue;
+    }
+
+    await prisma.facultyCourse.delete({ where: { id: fc.id } });
   }
 
   for (const courseId of uniqueIds) {
@@ -127,7 +155,50 @@ export async function assignFacultyCourses(
       where: { id: courseId },
       select: { code: true },
     });
-    const term = normalizeOfferingTerm(semester, course?.code);
+    if (!course) continue;
+
+    const term = normalizeOfferingTerm(semester, course.code);
+
+    const mine = await prisma.facultyCourse.findFirst({
+      where: {
+        facultyId: facultyUserId,
+        courseId,
+        academicYear,
+      },
+    });
+    if (mine) {
+      if (mine.semester !== term) {
+        await prisma.facultyCourse.update({
+          where: { id: mine.id },
+          data: { semester: term },
+        });
+      }
+      continue;
+    }
+
+    // Prefer matching term+year offering so we transfer the same row that holds grades.
+    const sameTerm = await prisma.facultyCourse.findFirst({
+      where: { courseId, academicYear, semester: term },
+    });
+    if (sameTerm) {
+      await prisma.facultyCourse.update({
+        where: { id: sameTerm.id },
+        data: { facultyId: facultyUserId },
+      });
+      continue;
+    }
+
+    const anyYear = await prisma.facultyCourse.findFirst({
+      where: { courseId, academicYear },
+    });
+    if (anyYear) {
+      await prisma.facultyCourse.update({
+        where: { id: anyYear.id },
+        data: { facultyId: facultyUserId, semester: term },
+      });
+      continue;
+    }
+
     await prisma.facultyCourse.create({
       data: {
         facultyId: facultyUserId,

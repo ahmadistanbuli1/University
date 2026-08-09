@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TestimonialItem } from '../../api/hooks.js';
+import { useAppSelector } from '../../hooks/redux.js';
 import { cn } from '../../lib/cn.js';
+import BorderGlow from '../ui/BorderGlow.js';
 import { StarRating } from '../ui/StarRating.js';
 
 type TestimonialsSliderProps = {
@@ -18,6 +20,7 @@ function avatarInitial(name: string) {
 export function TestimonialsSlider({ items, className }: TestimonialsSliderProps) {
   const { t, i18n } = useTranslation('common');
   const isRtl = i18n.dir() === 'rtl';
+  const isDark = useAppSelector((s) => s.theme.mode === 'dark');
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef<number | null>(null);
@@ -53,57 +56,96 @@ export function TestimonialsSlider({ items, className }: TestimonialsSliderProps
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div
-        className="overflow-hidden rounded-3xl border border-zinc-200/80 bg-gradient-to-br from-white via-brand/[0.03] to-brand-secondary/[0.06] p-6 shadow-lg sm:p-10 dark:border-white/10 dark:from-zinc-900 dark:via-brand/10 dark:to-zinc-950"
-        onTouchStart={(e) => {
-          touchStart.current = e.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(e) => {
-          const start = touchStart.current;
-          const end = e.changedTouches[0]?.clientX;
-          if (start == null || end == null) return;
-          const diff = end - start;
-          if (Math.abs(diff) > 48) go(diff < 0 ? 1 : -1);
-          touchStart.current = null;
-        }}
+      <BorderGlow
+        edgeSensitivity={30}
+        glowColor={isDark ? '205 70 55' : '205 85 45'}
+        backgroundColor={isDark ? '#18181b' : '#ffffff'}
+        borderRadius={28}
+        glowRadius={28}
+        glowIntensity={isDark ? 0.55 : 0.7}
+        coneSpread={25}
+        animated={false}
+        colors={
+          isDark
+            ? ['#025692', '#0388BE', '#38bdf8']
+            : ['#025692', '#0388BE', '#F4853C']
+        }
+        borderColor={isDark ? 'rgb(255 255 255 / 10%)' : 'rgb(228 228 231 / 80%)'}
+        className="w-full"
       >
-        <Quote className="mb-4 size-10 text-brand/25 dark:text-brand-light/30" aria-hidden />
+        <div
+          className="p-6 sm:p-10"
+          onTouchStart={(e) => {
+            touchStart.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            const start = touchStart.current;
+            const end = e.changedTouches[0]?.clientX;
+            if (start == null || end == null) return;
+            const diff = end - start;
+            if (Math.abs(diff) > 48) go(diff < 0 ? 1 : -1);
+            touchStart.current = null;
+          }}
+        >
+          <Quote
+            className={cn('mb-4 size-10', isDark ? 'text-white/25' : 'text-brand/25')}
+            aria-hidden
+          />
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.35 }}
-          >
-            <div className="mb-6 flex flex-wrap items-center gap-4">
-              <span
-                className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-light text-lg font-black text-white shadow-md ring-4 ring-white dark:ring-zinc-900"
-                aria-hidden
-              >
-                {avatarInitial(item.studentName)}
-              </span>
-              <div className="min-w-0">
-                <p className="m-0 text-lg font-black text-zinc-900 dark:text-white">
-                  {item.studentName}
-                </p>
-                {item.collegeName ? (
-                  <p className="m-0 mt-0.5 text-sm font-medium text-brand dark:text-brand-light">
-                    {item.collegeName}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.35 }}
+            >
+              <div className="mb-6 flex flex-wrap items-center gap-4">
+                <span
+                  className={cn(
+                    'grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-light text-lg font-black text-white shadow-md ring-4',
+                    isDark ? 'ring-white/10' : 'ring-white'
+                  )}
+                  aria-hidden
+                >
+                  {avatarInitial(item.studentName)}
+                </span>
+                <div className="min-w-0">
+                  <p
+                    className={cn(
+                      'm-0 text-lg font-black',
+                      isDark ? 'text-white' : 'text-zinc-900'
+                    )}
+                  >
+                    {item.studentName}
                   </p>
-                ) : null}
+                  {item.collegeName ? (
+                    <p
+                      className={cn(
+                        'm-0 mt-0.5 text-sm font-medium',
+                        isDark ? 'text-[#38bdf8]' : 'text-brand'
+                      )}
+                    >
+                      {item.collegeName}
+                    </p>
+                  ) : null}
+                </div>
               </div>
-            </div>
 
-            <StarRating value={item.rating} readOnly className="mb-4" />
+              <StarRating value={item.rating} readOnly className="mb-4" />
 
-            <p className="m-0 text-base leading-relaxed text-zinc-700 sm:text-lg dark:text-zinc-200">
-              {item.comment}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+              <p
+                className={cn(
+                  'm-0 text-base leading-relaxed sm:text-lg',
+                  isDark ? 'text-zinc-300' : 'text-zinc-700'
+                )}
+              >
+                {item.comment}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </BorderGlow>
 
       {count > 1 ? (
         <div className="mt-6 flex items-center justify-center gap-3">

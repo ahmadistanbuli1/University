@@ -163,4 +163,81 @@ export class AcademicRepository {
       include: { curriculumCourse: true },
     });
   }
+
+  findStudentByIdDetailed(studentId: string) {
+    return this.db.student.findUnique({
+      where: { id: studentId },
+      include: {
+        user: { select: { id: true, name: true, email: true, active: true } },
+        department: { include: { college: true } },
+      },
+    });
+  }
+
+  findCourseById(id: string) {
+    return this.db.course.findUnique({
+      where: { id },
+      include: { department: true },
+    });
+  }
+
+  findCourseByCode(code: string) {
+    return this.db.course.findUnique({ where: { code } });
+  }
+
+  findFacultyCourseOffering(courseId: string, semester: string, academicYear: string) {
+    return this.db.facultyCourse.findFirst({
+      where: { courseId, semester, academicYear },
+      include: { course: true },
+    });
+  }
+
+  async ensureFacultyCourseOffering(courseId: string, semester: string, academicYear: string) {
+    const existing = await this.findFacultyCourseOffering(courseId, semester, academicYear);
+    if (existing) return existing;
+
+    const preferred = await this.db.user.findUnique({
+      where: { email: 'faculty@university.edu' },
+      select: { id: true },
+    });
+    const faculty =
+      preferred ??
+      (await this.db.user.findFirst({
+        where: { role: 'FACULTY' },
+        orderBy: { email: 'asc' },
+        select: { id: true },
+      }));
+    if (!faculty) return null;
+
+    return this.db.facultyCourse.create({
+      data: {
+        facultyId: faculty.id,
+        courseId,
+        semester,
+        academicYear,
+      },
+      include: { course: true },
+    });
+  }
+
+  async ensureEnrollment(data: {
+    studentId: string;
+    courseId: string;
+    semester: string;
+    academicYear: string;
+  }) {
+    const existing = await this.db.enrollment.findFirst({
+      where: { studentId: data.studentId, courseId: data.courseId },
+    });
+    if (!existing) {
+      return this.db.enrollment.create({ data });
+    }
+    if (existing.semester !== data.semester || existing.academicYear !== data.academicYear) {
+      return this.db.enrollment.update({
+        where: { id: existing.id },
+        data: { semester: data.semester, academicYear: data.academicYear },
+      });
+    }
+    return existing;
+  }
 }

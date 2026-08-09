@@ -51,6 +51,7 @@ import { StudentStudyPlanPage } from '../pages/StudentStudyPlanPage.js';
 import { ExamOfficerDashboardPage } from '../pages/ExamOfficerDashboardPage.js';
 import { ExamOfficerGradesPage } from '../pages/ExamOfficerGradesPage.js';
 import { ExamOfficerStudentsPage } from '../pages/ExamOfficerStudentsPage.js';
+import { ExamOfficerStudentGradesPage } from '../pages/ExamOfficerStudentGradesPage.js';
 import { ExamOfficerTranscriptsPage } from '../pages/ExamOfficerTranscriptsPage.js';
 import { StudentTranscriptsPage } from '../pages/StudentTranscriptsPage.js';
 import { StudentTuitionPage } from '../pages/StudentTuitionPage.js';
@@ -63,6 +64,7 @@ import { AdminDiscountsPage } from '../pages/AdminDiscountsPage.js';
 import { AdminFinancialSettingsPage } from '../pages/AdminFinancialSettingsPage.js';
 import { ProtectedRoute } from './ProtectedRoute.js';
 import { RoleRoute } from './RoleRoute.js';
+import { ErrorPage } from '../pages/ErrorPage.js';
 
 function NewsDetailRoute({ backTo = '/news' }: { backTo?: string }) {
   const { id } = useParams<{ id: string }>();
@@ -73,6 +75,10 @@ function NewsDetailRoute({ backTo = '/news' }: { backTo?: string }) {
 export function AppRouter() {
   return (
     <Routes>
+      {/* Full-screen error pages — no public/dashboard chrome */}
+      <Route path="/error/:code" element={<ErrorPage />} />
+      <Route path="/error" element={<ErrorPage code={500} />} />
+
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -209,12 +215,13 @@ export function AppRouter() {
           <Route path="transcripts" element={<ExamOfficerTranscriptsPage />} />
           <Route path="grades" element={<ExamOfficerGradesPage />} />
           <Route path="students" element={<ExamOfficerStudentsPage />} />
+          <Route path="students/:studentId/grades" element={<ExamOfficerStudentGradesPage />} />
           <Route path="news" element={<NewsTimelinePage basePath="/exam-officer/news" />} />
           <Route path="news/:id" element={<NewsDetailRoute backTo="/exam-officer/news" />} />
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<ErrorPage code={404} />} />
     </Routes>
   );
 }

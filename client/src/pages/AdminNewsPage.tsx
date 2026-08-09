@@ -13,7 +13,7 @@ import {
   useUpdateNewsMutation,
 } from '../api/hooks.js';
 import { NewsGalleryUpload } from '../components/news/NewsGalleryUpload.js';
-import { NewsSummaryAiButton } from '../components/news/NewsSummaryAiButton.js';
+import { NewsSummaryAiControls } from '../components/news/NewsSummaryAiControls.js';
 import { MotionDialog } from '../components/motion/MotionDialog.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
@@ -93,6 +93,7 @@ export function AdminNewsPage() {
     reset,
     watch,
     setValue,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(publishSchema),
@@ -122,12 +123,8 @@ export function AdminNewsPage() {
 
   const category = watch('category');
   const enablePayNow = watch('enablePayNow');
-  const content = watch('content');
-  const title = watch('title');
   const editCategory = editForm.watch('category');
   const editEnablePayNow = editForm.watch('enablePayNow');
-  const editContent = editForm.watch('content');
-  const editTitle = editForm.watch('title');
 
   const detail = editingDetail as NewsItem | undefined;
 
@@ -202,15 +199,11 @@ export function AdminNewsPage() {
             <Textarea rows={8} {...register('content')} />
           </Field>
           <Field label={t('news.summary')} error={errors.summary?.message}>
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <NewsSummaryAiButton
-                content={content ?? ''}
-                title={title}
-                onSummary={(s) => setValue('summary', s, { shouldValidate: true, shouldDirty: true })}
-                disabled={create.isPending}
-              />
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
-            </div>
+            <NewsSummaryAiControls
+              control={control}
+              setValue={setValue}
+              disabled={create.isPending}
+            />
             <Textarea rows={3} {...register('summary')} placeholder={t('news.summaryHint')} />
           </Field>
           <NewsGalleryUpload
@@ -399,17 +392,11 @@ export function AdminNewsPage() {
               <Textarea rows={8} {...editForm.register('content')} />
             </Field>
             <Field label={t('news.summary')} error={editForm.formState.errors.summary?.message}>
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <NewsSummaryAiButton
-                  content={editContent ?? ''}
-                  title={editTitle}
-                  onSummary={(s) =>
-                    editForm.setValue('summary', s, { shouldValidate: true, shouldDirty: true })
-                  }
-                  disabled={update.isPending}
-                />
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
-              </div>
+              <NewsSummaryAiControls
+                control={editForm.control}
+                setValue={editForm.setValue}
+                disabled={update.isPending}
+              />
               <Textarea rows={3} {...editForm.register('summary')} />
             </Field>
             <NewsGalleryUpload

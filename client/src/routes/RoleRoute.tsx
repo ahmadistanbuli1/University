@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
+import { ErrorPage } from '../pages/ErrorPage.js';
 import { useAppSelector } from '../hooks/redux.js';
 import type { RootState } from '../store/index.js';
-import { defaultRouteForRole } from '../lib/defaultRouteForRole.js';
 
 type RoleRouteProps = {
   allowedRoles: string[];
@@ -15,7 +15,7 @@ export function RoleRoute({ allowedRoles, children }: RoleRouteProps) {
     return <Navigate to="/login" replace />;
   }
   if (!allowedRoles.includes(role)) {
-    return <Navigate to={defaultRouteForRole(role)} replace />;
+    return <ErrorPage code={403} />;
   }
   return <>{children}</>;
 }

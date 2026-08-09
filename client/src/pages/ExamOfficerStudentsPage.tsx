@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, GraduationCap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { axiosInstance } from '../api/http.js';
 import {
@@ -213,6 +214,23 @@ export function ExamOfficerStudentsPage() {
                   key: 'year',
                   header: t('labels.studyYear'),
                   render: (r) => getStudyYearLabel(studyYearFromSemester(r.currentSemester), lang),
+                },
+                {
+                  key: 'actions',
+                  header: t('labels.actions'),
+                  render: (r) => (
+                    <Link to={`/exam-officer/students/${r.id}/grades`}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        <GraduationCap className="h-3.5 w-3.5" aria-hidden />
+                        {t('examOfficer.openStudentGrades')}
+                      </Button>
+                    </Link>
+                  ),
                 },
               ]}
               rows={rows}

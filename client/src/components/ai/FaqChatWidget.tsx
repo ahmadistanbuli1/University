@@ -10,7 +10,15 @@ type ChatMessage = {
   text: string;
 };
 
-const SUGGESTED_KEYS = ['faqQLogin', 'faqQAppeals', 'faqQTranscripts', 'faqQTuition', 'faqQLibrary'] as const;
+const SUGGESTED_KEYS = [
+  'faqQLogin',
+  'faqQAppeals',
+  'faqQTranscripts',
+  'faqQTuition',
+  'faqQLibrary',
+  'faqQPassword',
+  'faqQStudyPlan',
+] as const;
 
 export function FaqChatWidget() {
   const { t, i18n } = useTranslation('nav');
@@ -153,7 +161,7 @@ export function FaqChatWidget() {
               className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-white transition hover:bg-brand-dark disabled:opacity-50"
               aria-label={t('ai.faqChatSend')}
             >
-              <Send className="size-4 rtl:rotate-180" aria-hidden />
+              <Send className="size-4" aria-hidden />
             </button>
           </form>
         </div>

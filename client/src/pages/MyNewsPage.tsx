@@ -13,7 +13,7 @@ import {
   useUpdateNewsMutation,
 } from '../api/hooks.js';
 import { NewsGalleryUpload } from '../components/news/NewsGalleryUpload.js';
-import { NewsSummaryAiButton } from '../components/news/NewsSummaryAiButton.js';
+import { NewsSummaryAiControls } from '../components/news/NewsSummaryAiControls.js';
 import { MotionDialog } from '../components/motion/MotionDialog.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
@@ -127,10 +127,6 @@ export function MyNewsPage({ variant, createPath }: MyNewsPageProps) {
 
   const editCategory = isAdmin ? adminForm.watch('category') : staffForm.watch('category');
   const editEnablePayNow = adminForm.watch('enablePayNow');
-  const adminEditContent = adminForm.watch('content');
-  const adminEditTitle = adminForm.watch('title');
-  const staffEditContent = staffForm.watch('content');
-  const staffEditTitle = staffForm.watch('title');
   const detail = editingDetail as NewsItem | undefined;
 
   useEffect(() => {
@@ -333,17 +329,11 @@ export function MyNewsPage({ variant, createPath }: MyNewsPageProps) {
               <Textarea rows={8} {...adminForm.register('content')} />
             </Field>
             <Field label={t('news.summary')} error={adminForm.formState.errors.summary?.message}>
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <NewsSummaryAiButton
-                  content={adminEditContent ?? ''}
-                  title={adminEditTitle}
-                  onSummary={(s) =>
-                    adminForm.setValue('summary', s, { shouldValidate: true, shouldDirty: true })
-                  }
-                  disabled={update.isPending}
-                />
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
-              </div>
+              <NewsSummaryAiControls
+                control={adminForm.control}
+                setValue={adminForm.setValue}
+                disabled={update.isPending}
+              />
               <Textarea rows={3} {...adminForm.register('summary')} />
             </Field>
             <NewsGalleryUpload
@@ -446,17 +436,11 @@ export function MyNewsPage({ variant, createPath }: MyNewsPageProps) {
               <Textarea rows={8} {...staffForm.register('content')} />
             </Field>
             <Field label={t('news.summary')} error={staffForm.formState.errors.summary?.message}>
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <NewsSummaryAiButton
-                  content={staffEditContent ?? ''}
-                  title={staffEditTitle}
-                  onSummary={(s) =>
-                    staffForm.setValue('summary', s, { shouldValidate: true, shouldDirty: true })
-                  }
-                  disabled={update.isPending}
-                />
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">{t('ai.summaryHint')}</span>
-              </div>
+              <NewsSummaryAiControls
+                control={staffForm.control}
+                setValue={staffForm.setValue}
+                disabled={update.isPending}
+              />
               <Textarea rows={3} {...staffForm.register('summary')} />
             </Field>
             <NewsGalleryUpload

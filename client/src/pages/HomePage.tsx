@@ -4,7 +4,6 @@ import {
   BookOpen,
   GraduationCap,
   Globe,
-  Newspaper,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
@@ -12,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useNewsListQuery, useTestimonialsQuery } from '../api/hooks.js';
 import { HomeFaqSection } from '../components/home/HomeFaqSection.js';
+import { SectionWarpTitle } from '../components/home/SectionWarpTitle.js';
 import { TestimonialsSlider } from '../components/home/TestimonialsSlider.js';
 import {
   RevealHero,
@@ -23,8 +23,12 @@ import {
 import { NewsFeedCard } from '../components/news/NewsFeedCard.js';
 import { Button } from '../components/ui/Button.js';
 import type { NewsCardItem } from '../components/ui/NewsCard.js';
+import SoftAurora from '../components/ui/SoftAurora.js';
 import { NewsCardSkeleton } from '../components/ui/Skeleton.js';
+import Strands from '../components/ui/Strands.js';
+import { useAppSelector } from '../hooks/redux.js';
 import spuCampus from '../images/spu.jpg';
+import { BRAND } from '../lib/brand.js';
 import { cn } from '../lib/cn.js';
 
 const heroOrbits = [
@@ -36,6 +40,7 @@ const heroOrbits = [
 
 export function HomePage() {
   const { t } = useTranslation('common');
+  const isDark = useAppSelector((s) => s.theme.mode === 'dark');
   const { data: newsData, isLoading: newsLoading } = useNewsListQuery(1);
   const { data: testimonialsData } = useTestimonialsQuery();
   const previewItems = (newsData?.items ?? []).slice(0, 2) as NewsCardItem[];
@@ -53,29 +58,40 @@ export function HomePage() {
   ] as const;
 
   return (
-    <div className="relative flex flex-col gap-16 pb-4 sm:gap-20">
-      {/* Hero */}
+    <div className="relative flex flex-col">
+      {/* Hero — full-bleed SoftAurora, no frame */}
       <section
         className={cn(
-          'relative overflow-hidden rounded-3xl border border-zinc-200/70',
-          'bg-gradient-to-br from-white via-brand/[0.04] to-zinc-50/90 px-5 py-10 sm:px-10 sm:py-14',
-          'dark:border-white/10 dark:from-zinc-900 dark:via-brand/10 dark:to-zinc-950'
+          'relative flex min-h-[calc(100svh-var(--public-nav-offset))] w-full flex-col justify-center overflow-hidden',
+          isDark ? 'bg-zinc-950' : 'bg-[#f4f9fc]'
         )}
       >
-        <div
-          className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-15"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 1px 1px, rgb(2 86 146 / 0.1) 1px, transparent 0)',
-            backgroundSize: '22px 22px',
-          }}
-          aria-hidden
-        />
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+          <SoftAurora
+            speed={0.6}
+            scale={1.5}
+            brightness={isDark ? 1.15 : 0.85}
+            color1={isDark ? '#e8f4fc' : BRAND.primaryLight}
+            color2={isDark ? BRAND.primaryLight : BRAND.primary}
+            noiseFrequency={2.5}
+            noiseAmplitude={1.0}
+            bandHeight={0.5}
+            bandSpread={1.0}
+            octaveDecay={0.1}
+            layerOffset={0}
+            colorSpeed={1.0}
+            enableMouseInteraction
+            mouseInfluence={0.25}
+          />
+        </div>
 
-        <div className="relative grid items-center gap-10 lg:grid-cols-2 lg:gap-12" dir="ltr">
+        <div
+          className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-12"
+          dir="ltr"
+        >
           <RevealHero className="text-start">
             <RevealHeroItem>
-              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand dark:border-brand/30 dark:bg-zinc-900/80 dark:text-brand-light">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand backdrop-blur-sm dark:border-brand/30 dark:bg-zinc-900/70 dark:text-brand-light">
                 <Sparkles className="size-3.5" aria-hidden />
                 {t('brandTagline')}
               </p>
@@ -107,7 +123,7 @@ export function HomePage() {
                 {stats.map((s) => (
                   <div
                     key={s.label}
-                    className="rounded-xl border border-zinc-200/70 bg-white/80 px-2 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/50"
+                    className="rounded-xl border border-zinc-200/70 bg-white/75 px-2 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/60"
                   >
                     <p className="m-0 text-lg font-black text-brand sm:text-xl dark:text-brand-light">
                       {s.value}
@@ -157,105 +173,143 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* About */}
-      <RevealOnScroll>
-        <section className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-gradient-to-br from-zinc-50 via-white to-brand/[0.05] p-6 sm:p-10 dark:border-white/10 dark:from-zinc-950 dark:via-zinc-900 dark:to-brand/10">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-secondary">
-                {t('homeAboutBadge')}
-              </p>
-              <h2 className="m-0 text-2xl font-black text-zinc-900 sm:text-3xl dark:text-white">
-                {t('homeAboutTitle')}
-              </h2>
-              <p className="m-0 mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-300">
-                {t('homeAboutBody')}
-              </p>
-              <p className="m-0 mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                {t('homeAboutBody2')}
-              </p>
-            </div>
-            <RevealStagger className="grid gap-4 sm:grid-cols-3 lg:col-span-7" stagger={0.08}>
-              {pillars.map((p) => {
-                const Icon = p.icon;
-                return (
-                  <RevealStaggerItem key={p.title}>
-                    <div className="h-full rounded-2xl border border-zinc-200/80 bg-white/90 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-md dark:border-white/10 dark:bg-zinc-900/80">
-                      <div className="mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light text-white shadow">
-                        <Icon className="size-5" strokeWidth={1.75} aria-hidden />
-                      </div>
-                      <p className="m-0 font-bold text-zinc-900 dark:text-white">{p.title}</p>
-                      <p className="m-0 mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                        {p.desc}
-                      </p>
-                    </div>
-                  </RevealStaggerItem>
-                );
-              })}
-            </RevealStagger>
-          </div>
-        </section>
-      </RevealOnScroll>
+      <div className="mx-auto mt-16 flex w-full max-w-6xl flex-col gap-16 px-4 pb-4 sm:mt-20 sm:gap-20 sm:px-6">
+        {/* About */}
+        <RevealOnScroll>
+          <section>
+            <SectionWarpTitle text={t('homeAboutTitle')} />
+            <div className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-gradient-to-br from-zinc-50 via-white to-brand/[0.05] dark:border-white/10 dark:from-zinc-950 dark:via-zinc-900 dark:to-brand/10">
+              <div className="grid lg:grid-cols-2 lg:items-stretch">
+                {/* Text + pillars */}
+                <div className="flex flex-col gap-8 p-6 sm:p-8 lg:p-10">
+                  <div>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-secondary">
+                      {t('homeAboutBadge')}
+                    </p>
+                    <p className="m-0 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-300">
+                      {t('homeAboutBody')}
+                    </p>
+                    <p className="m-0 mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                      {t('homeAboutBody2')}
+                    </p>
+                  </div>
 
-      {/* News — unchanged structure */}
-      <RevealOnScroll delay={0.05}>
-        <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-8 dark:border-white/10 dark:bg-zinc-900/80">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Newspaper className="size-6 text-brand dark:text-brand-light" aria-hidden />
-              <h2 className="m-0 text-xl font-black text-zinc-900 sm:text-2xl dark:text-white">
-                {t('homeLatestNews')}
-              </h2>
-            </div>
-            <Link
-              to="/news"
-              className="inline-flex items-center gap-1 text-sm font-bold text-brand no-underline hover:text-brand-dark dark:text-brand-light"
-            >
-              {t('homeViewAllNews')}
-              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-            </Link>
-          </div>
-          {newsLoading ? (
-            <div className="space-y-4">
-              <NewsCardSkeleton />
-              <NewsCardSkeleton />
-            </div>
-          ) : previewItems.length === 0 ? (
-            <p className="m-0 rounded-xl border border-dashed border-zinc-300/80 py-10 text-center text-sm text-zinc-500 dark:border-white/15">
-              {t('homeNewsEmpty')}
-            </p>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2">
-              {previewItems.map((item) => (
-                <NewsFeedCard key={item.id} item={item} />
-              ))}
-            </div>
-          )}
-        </div>
-      </RevealOnScroll>
+                  <RevealStagger className="grid gap-3 sm:grid-cols-3" stagger={0.08}>
+                    {pillars.map((p) => {
+                      const Icon = p.icon;
+                      return (
+                        <RevealStaggerItem key={p.title}>
+                          <div className="h-full rounded-2xl border border-zinc-200/80 bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-md dark:border-white/10 dark:bg-zinc-900/80 sm:p-5">
+                            <div className="mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light text-white shadow">
+                              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                            </div>
+                            <p className="m-0 text-sm font-bold text-zinc-900 dark:text-white">{p.title}</p>
+                            <p className="m-0 mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                              {p.desc}
+                            </p>
+                          </div>
+                        </RevealStaggerItem>
+                      );
+                    })}
+                  </RevealStagger>
+                </div>
 
-      {/* Testimonials */}
-      <RevealOnScroll delay={0.06}>
-        <section>
-          <div className="mb-6 text-center">
-            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-secondary">
-              {t('homeTestimonialsBadge')}
-            </p>
-            <h2 className="m-0 text-2xl font-black text-zinc-900 sm:text-3xl dark:text-white">
-              {t('homeTestimonialsTitle')}
-            </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm text-zinc-500 dark:text-zinc-400">
+                {/* SPU + Strands */}
+                <div
+                  className={cn(
+                    'relative isolate flex min-h-[280px] items-center justify-center overflow-hidden',
+                    'border-t border-zinc-200/70 lg:border-t-0 lg:border-s dark:border-white/10',
+                    isDark ? 'bg-zinc-950' : 'bg-[#f4f9fc]'
+                  )}
+                >
+                  <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+                    <Strands
+                      colors={[BRAND.secondary, BRAND.primary, BRAND.primaryLight]}
+                      count={3}
+                      speed={0.5}
+                      amplitude={1}
+                      waviness={1}
+                      thickness={0.7}
+                      glow={2.6}
+                      taper={3}
+                      spread={1}
+                      intensity={0.6}
+                      saturation={1.5}
+                      opacity={1}
+                      scale={1.5}
+                      glass={false}
+                      refraction={1}
+                      dispersion={1}
+                      glassSize={1}
+                    />
+                  </div>
+                  <p
+                    className={cn(
+                      'relative z-10 m-0 select-none text-[clamp(5.5rem,18vw,9rem)] font-black leading-none tracking-[0.08em]',
+                      'bg-gradient-to-br from-brand via-brand-light to-brand-secondary bg-clip-text text-transparent',
+                      'drop-shadow-sm'
+                    )}
+                    aria-hidden
+                  >
+                    SPU
+                  </p>
+                  <span className="sr-only">SPU</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </RevealOnScroll>
+
+        {/* News */}
+        <RevealOnScroll delay={0.05}>
+          <section>
+            <SectionWarpTitle text={t('homeLatestNews')} />
+            <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 sm:p-8 dark:border-white/10 dark:bg-zinc-900/80">
+              <div className="mb-6 flex flex-wrap items-center justify-end gap-3">
+                <Link
+                  to="/news"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-brand no-underline hover:text-brand-dark dark:text-brand-light"
+                >
+                  {t('homeViewAllNews')}
+                  <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+                </Link>
+              </div>
+              {newsLoading ? (
+                <div className="space-y-4">
+                  <NewsCardSkeleton />
+                  <NewsCardSkeleton />
+                </div>
+              ) : previewItems.length === 0 ? (
+                <p className="m-0 rounded-xl border border-dashed border-zinc-300/80 py-10 text-center text-sm text-zinc-500 dark:border-white/15">
+                  {t('homeNewsEmpty')}
+                </p>
+              ) : (
+                <div className="grid gap-6 sm:grid-cols-2">
+                  {previewItems.map((item) => (
+                    <NewsFeedCard key={item.id} item={item} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </RevealOnScroll>
+
+        {/* Testimonials */}
+        <RevealOnScroll delay={0.06}>
+          <section>
+            <SectionWarpTitle text={t('homeTestimonialsTitle')} />
+            <p className="mx-auto mb-6 max-w-lg text-center text-sm text-zinc-500 dark:text-zinc-400">
               {t('homeTestimonialsLead')}
             </p>
-          </div>
-          <TestimonialsSlider items={testimonialsData?.items ?? []} />
-        </section>
-      </RevealOnScroll>
+            <TestimonialsSlider items={testimonialsData?.items ?? []} />
+          </section>
+        </RevealOnScroll>
 
-      {/* FAQ */}
-      <RevealOnScroll delay={0.08}>
-        <HomeFaqSection />
-      </RevealOnScroll>
+        {/* FAQ */}
+        <RevealOnScroll delay={0.08}>
+          <HomeFaqSection />
+        </RevealOnScroll>
+      </div>
     </div>
   );
 }

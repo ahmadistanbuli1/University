@@ -35,11 +35,6 @@ export function StudentGradesPage() {
   return (
     <section>
       <PageHeader title={t('headings.studentGrades')} />
-      {pending ? (
-        <Alert variant="info" className="mb-6">
-          {t('student.gradesPendingTerm')}
-        </Alert>
-      ) : null}
       <Card className="mb-6">
         <p className="m-0 text-sm text-slate-500">
           {t('labels.gpa')}{' '}

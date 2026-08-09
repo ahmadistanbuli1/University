@@ -4,6 +4,7 @@ import type { AcademicRepository } from './academic.repository.js';
 import type { AuditService } from '../audit/audit.service.js';
 import type { NotificationDispatchService } from '../notifications/notification.service.js';
 import { computeGpaFromLatestAttempts } from './gpa.js';
+import { computePublishedTotal } from './grade-rules.js';
 import {
   averageCourseTotals,
   courseTotalScore,
@@ -15,9 +16,14 @@ import {
   termFromSemester,
 } from './study-plan.js';
 
-import { groupEnrollmentsForCurrentYear } from '../../lib/student-enrollment.js';
+import {
+  groupEnrollmentsForCurrentYear,
+  syncStudentDepartmentEnrollments,
+} from '../../lib/student-enrollment.js';
+import { parseCourseStudyMeta } from '../../lib/course-code.js';
 import { normalizeOfferingTerm } from '../../lib/study-term.js';
 import { DEPT_MAX_STUDY_YEARS } from '../../lib/dept-study-years.js';
+import { prisma } from '../../lib/prisma.js';
 
 export class AcademicService {
   constructor(
@@ -327,5 +333,215 @@ export class AcademicService {
       yearGpa,
       terms: termBlocks,
     };
+  }
+
+  async getExamOfficerStudentGradeBook(role: UserRole, studentId: string) {
+    if (role !== 'EXAM_OFFICER' && role !== 'ADMIN') {
+      throw new AppError(403, 'Forbidden');
+    }
+
+    const student = await this.repo.findStudentByIdDetailed(studentId);
+    if (!student) {
+      throw new AppError(404, 'Student not found');
+    }
+
+    await syncStudentDepartmentEnrollments(prisma, {
+      studentId: student.id,
+      departmentId: student.departmentId,
+      academicYear: student.academicYear,
+    });
+
+    const studyYear = studyYearFromSemester(student.currentSemester);
+    const currentTerm = termFromSemester(student.currentSemester);
+    const curriculum = await this.repo.listCurriculumCourses(student.departmentId, studyYear);
+    const grades = await this.repo.listCurriculumGradesForYear(student.id, studyYear);
+    const gradeByCurriculumId = new Map(grades.map((g) => [g.curriculumCourseId, g]));
+    const allExam = await this.repo.listExamResults(student.id);
+    const examByCode = examScoresByCourseCode(
+      allExam.map((r) => ({
+        courseCode: r.facultyCourse.course.code,
+        practicalScore: r.practicalScore != null ? Number(r.practicalScore) : null,
+        theoryScore: r.theoryScore != null ? Number(r.theoryScore) : null,
+      }))
+    );
+
+    const terms: StudyTerm[] = ['FIRST', 'SECOND'];
+    const termBlocks = await Promise.all(
+      terms.map(async (term) => {
+        const termCourses = curriculum.filter((c) => c.term === term);
+        const courses = await Promise.all(
+          termCourses.map(async (row) => {
+            let course = await this.repo.findCourseByCode(row.code);
+            if (!course) {
+              await syncStudentDepartmentEnrollments(prisma, {
+                studentId: student.id,
+                departmentId: student.departmentId,
+                academicYear: student.academicYear,
+              });
+              course = await this.repo.findCourseByCode(row.code);
+            }
+            if (!course) {
+              return null;
+            }
+
+            const grade = gradeByCurriculumId.get(row.id);
+            let practicalScore =
+              grade?.practicalScore != null ? Number(grade.practicalScore) : null;
+            let theoryScore = grade?.theoryScore != null ? Number(grade.theoryScore) : null;
+            const fromExam = examByCode.get(row.code);
+            if (practicalScore == null && fromExam?.practical != null) {
+              practicalScore = fromExam.practical;
+            }
+            if (theoryScore == null && fromExam?.theory != null) {
+              theoryScore = fromExam.theory;
+            }
+
+            const totalScore =
+              practicalScore != null && theoryScore != null
+                ? computePublishedTotal(practicalScore, theoryScore).total
+                : null;
+
+            return {
+              courseId: course.id,
+              curriculumCourseId: row.id,
+              code: row.code,
+              name: row.name,
+              practicalScore,
+              theoryScore,
+              totalScore,
+            };
+          })
+        );
+
+        return {
+          term,
+          courses: courses.filter((c): c is NonNullable<typeof c> => c != null),
+        };
+      })
+    );
+
+    return {
+      student: {
+        id: student.id,
+        academicNumber: student.academicNumber,
+        currentSemester: student.currentSemester,
+        academicYear: student.academicYear,
+        name: student.user.name,
+        email: student.user.email,
+        isActive: student.user.active,
+        department: {
+          id: student.department.id,
+          code: student.department.code,
+          name: student.department.name,
+        },
+        college: {
+          id: student.department.college.id,
+          name: student.department.college.name,
+        },
+      },
+      studyYear,
+      currentTerm,
+      terms: termBlocks,
+    };
+  }
+
+  async saveExamOfficerStudentGrades(
+    actorUserId: string,
+    role: UserRole,
+    studentId: string,
+    grades: Array<{ courseId: string; practicalScore: number; theoryScore: number }>
+  ) {
+    if (role !== 'EXAM_OFFICER' && role !== 'ADMIN') {
+      throw new AppError(403, 'Forbidden');
+    }
+
+    const student = await this.repo.findStudentByIdDetailed(studentId);
+    if (!student) {
+      throw new AppError(404, 'Student not found');
+    }
+
+    await syncStudentDepartmentEnrollments(prisma, {
+      studentId: student.id,
+      departmentId: student.departmentId,
+      academicYear: student.academicYear,
+    });
+
+    const studyYear = studyYearFromSemester(student.currentSemester);
+    const saved: Array<{ courseId: string; total: number }> = [];
+
+    for (const line of grades) {
+      const course = await this.repo.findCourseById(line.courseId);
+      if (!course || course.departmentId !== student.departmentId) {
+        throw new AppError(400, 'Invalid course for this student');
+      }
+
+      const meta = parseCourseStudyMeta(course.code);
+      if (!meta || meta.studyYear !== studyYear) {
+        throw new AppError(400, `Course ${course.code} is outside the student's study year`);
+      }
+
+      if (line.practicalScore < 0 || line.practicalScore > 40) {
+        throw new AppError(400, 'Practical score must be between 0 and 40');
+      }
+      if (line.theoryScore < 0 || line.theoryScore > 60) {
+        throw new AppError(400, 'Theory score must be between 0 and 60');
+      }
+
+      const { total } = computePublishedTotal(line.practicalScore, line.theoryScore);
+      const term = normalizeOfferingTerm('SECOND', course.code);
+
+      await this.repo.ensureEnrollment({
+        studentId: student.id,
+        courseId: course.id,
+        semester: term,
+        academicYear: student.academicYear,
+      });
+
+      const facultyCourse = await this.repo.ensureFacultyCourseOffering(
+        course.id,
+        term,
+        student.academicYear
+      );
+      if (!facultyCourse) {
+        throw new AppError(500, 'No faculty account available to attach grades');
+      }
+
+      await this.repo.upsertExamResult({
+        studentId: student.id,
+        facultyCourseId: facultyCourse.id,
+        score: total,
+        practicalScore: line.practicalScore,
+        theoryScore: line.theoryScore,
+        semester: term,
+        academicYear: student.academicYear,
+      });
+
+      const curriculum = await this.repo.findCurriculumCourseByCode(course.code);
+      if (curriculum) {
+        await this.repo.upsertCurriculumGrade({
+          studentId: student.id,
+          curriculumCourseId: curriculum.id,
+          practicalScore: line.practicalScore,
+          theoryScore: line.theoryScore,
+        });
+      }
+
+      saved.push({ courseId: course.id, total });
+    }
+
+    await this.audit?.log({
+      userId: actorUserId,
+      action: 'EXAM_OFFICER_UPDATE_STUDENT_GRADES',
+      entity: 'exam_results',
+      entityId: studentId,
+      details: {
+        studentId,
+        academicNumber: student.academicNumber,
+        courseCount: saved.length,
+        totals: saved,
+      },
+    });
+
+    return this.getExamOfficerStudentGradeBook(role, studentId);
   }
 }

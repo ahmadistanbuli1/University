@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
 import spuLogo from '../../images/spu.png';
 import { cn } from '../../lib/cn.js';
 
@@ -106,10 +106,6 @@ export function PublicFooter() {
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-brand dark:text-brand-light" aria-hidden />
                 <span>{t('footerAddress')}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="size-4 shrink-0 text-brand dark:text-brand-light" aria-hidden />
-                <span dir="ltr">{t('footerPhone')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="size-4 shrink-0 text-brand dark:text-brand-light" aria-hidden />

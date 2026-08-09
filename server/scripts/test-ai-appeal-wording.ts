@@ -1,8 +1,9 @@
 import { loadEnv } from '../src/config.js';
 import { AiService } from '../src/domains/ai/ai.service.js';
+import { prisma } from '../src/lib/prisma.js';
 
 const env = loadEnv();
-const ai = new AiService(env);
+const ai = new AiService(env, prisma);
 
 const result = await ai.suggestAppealWording({
   reason: 'درجتي ناقصة والتصحيح كان غلط',
@@ -16,3 +17,5 @@ console.log('suggested:', result.suggestedReason);
 if (result.suggestedReason.length < 20) {
   throw new Error('Suggested reason too short');
 }
+
+await prisma.$disconnect();

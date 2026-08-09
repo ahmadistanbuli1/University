@@ -4,6 +4,8 @@ import {
   affairsCreateStudentSchema,
   affairsUpdateStudentSchema,
   createAppealSchema,
+  deliverClearanceSchema,
+  fulfillTranscriptSchema,
   listStudentsQuerySchema,
   processClearanceSchema,
   processTranscriptSchema,
@@ -98,10 +100,12 @@ export class StudentServicesController {
   };
 
   fulfillTranscript = async (req: Request, res: Response) => {
+    const body = fulfillTranscriptSchema.parse(req.body ?? {});
     const updated = await this.svc.fulfillTranscript(
       req.authUser!.id,
       req.authUser!.role,
-      paramId(req)
+      paramId(req),
+      body.language
     );
     res.json(updated);
   };
@@ -191,10 +195,12 @@ export class StudentServicesController {
   };
 
   deliverClearance = async (req: Request, res: Response) => {
+    const body = deliverClearanceSchema.parse(req.body ?? {});
     const updated = await this.svc.deliverClearance(
       req.authUser!.id,
       req.authUser!.role,
-      paramId(req)
+      paramId(req),
+      body.language
     );
     res.json(updated);
   };

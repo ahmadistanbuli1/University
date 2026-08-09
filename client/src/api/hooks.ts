@@ -257,9 +257,10 @@ export function useExamOfficerTranscriptHistoryQuery(page: number, pageSize = 15
 export function useFulfillTranscriptMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (input: { id: string; language: 'ar' | 'en' }) => {
       const { data } = await axiosInstance.post<unknown>(
-        `/api/student-services/transcripts/${id}/fulfill`
+        `/api/student-services/transcripts/${input.id}/fulfill`,
+        { language: input.language }
       );
       return data;
     },
@@ -412,9 +413,10 @@ export function useProcessClearanceMutation() {
 export function useDeliverClearanceMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (input: { id: string; language: 'ar' | 'en' }) => {
       const { data } = await axiosInstance.post<unknown>(
-        `/api/student-services/clearances/${id}/deliver`
+        `/api/student-services/clearances/${input.id}/deliver`,
+        { language: input.language }
       );
       return data;
     },
@@ -812,6 +814,70 @@ export function useExamOfficerStudentsQuery(params: {
       return data;
     },
     placeholderData: keepPreviousData,
+  });
+}
+
+export type ExamOfficerGradeBookCourse = {
+  courseId: string;
+  curriculumCourseId: string;
+  code: string;
+  name: string;
+  practicalScore: number | null;
+  theoryScore: number | null;
+  totalScore: number | null;
+};
+
+export type ExamOfficerStudentGradeBook = {
+  student: {
+    id: string;
+    academicNumber: string;
+    currentSemester: number;
+    academicYear: string;
+    name: string;
+    email: string;
+    isActive: boolean;
+    department: { id: string; code: string; name: string };
+    college: { id: string; name: string };
+  };
+  studyYear: number;
+  currentTerm: 'FIRST' | 'SECOND';
+  terms: Array<{
+    term: 'FIRST' | 'SECOND';
+    courses: ExamOfficerGradeBookCourse[];
+  }>;
+};
+
+export function useExamOfficerStudentGradeBookQuery(studentId: string | undefined) {
+  return useQuery({
+    queryKey: ['exam-officer', 'student-gradebook', studentId],
+    enabled: Boolean(studentId),
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<ExamOfficerStudentGradeBook>(
+        `/api/academic/exam-officer/students/${studentId}/gradebook`
+      );
+      return data;
+    },
+  });
+}
+
+export function useSaveExamOfficerStudentGradesMutation(studentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (grades: Array<{
+      courseId: string;
+      practicalScore: number;
+      theoryScore: number;
+    }>) => {
+      const { data } = await axiosInstance.put<ExamOfficerStudentGradeBook>(
+        `/api/academic/exam-officer/students/${studentId}/grades`,
+        { grades }
+      );
+      return data;
+    },
+    onSuccess: (data) => {
+      void qc.setQueryData(['exam-officer', 'student-gradebook', studentId], data);
+      void qc.invalidateQueries({ queryKey: ['exam-officer', 'student-gradebook', studentId] });
+    },
   });
 }
 

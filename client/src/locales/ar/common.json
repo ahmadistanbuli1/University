@@ -152,11 +152,41 @@
   "footerAbout": "بوابة رقمية موحّدة لخدمات الطلاب والأكاديميين — أخبار، مكتبة، درجات، وشؤون طلابية.",
   "footerLinksTitle": "روابط سريعة",
   "footerContactTitle": "تواصل معنا",
-  "footerAddress": "سوريا — حلب",
+  "footerAddress": "سوريا ادلب - سرمدا جانب السوق التجاري",
   "footerPhone": "+963 XXX XXX XXX",
-  "footerEmail": "info@spu.edu.sy",
+  "footerEmail": "info@al-shamal.edu.sy",
   "footerRights": "جميع الحقوق محفوظة",
   "footerTagline": "Shamal Private University · SPU",
   "footerFacebook": "فيسبوك",
-  "footerInstagram": "إنستغرام"
+  "footerInstagram": "إنستغرام",
+  "errors": {
+    "codeLabel": "الخطأ {{code}}",
+    "back": "رجوع",
+    "home": "الصفحة الرئيسية",
+    "dashboard": "لوحتي",
+    "400": {
+      "title": "طلب غير صالح",
+      "description": "تعذّر فهم الطلب أو كان غير صالح. تحقّق من الرابط ثم أعد المحاولة."
+    },
+    "401": {
+      "title": "غير مصرّح",
+      "description": "يلزم تسجيل الدخول للوصول إلى هذه الصفحة."
+    },
+    "403": {
+      "title": "الوصول مرفوض",
+      "description": "ليست لديك صلاحية لعرض هذه الصفحة بدور حسابك الحالي."
+    },
+    "404": {
+      "title": "الصفحة غير موجودة",
+      "description": "هذا العنوان غير موجود أو تم نقله. تحقّق من الرابط أو ارجع إلى صفحة آمنة."
+    },
+    "500": {
+      "title": "خطأ في الخادم",
+      "description": "حدث خلل من جهتنا. حاول مرة أخرى لاحقاً."
+    },
+    "default": {
+      "title": "حدث خطأ",
+      "description": "وقع خطأ غير متوقع. يمكنك الرجوع أو فتح الصفحة الرئيسية."
+    }
+  }
 }
