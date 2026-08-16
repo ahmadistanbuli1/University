@@ -579,10 +579,12 @@ model CollegeTuitionConfig {
 }
 
 model UniversityFinancialSettings {
-  id            String   @id @default("default")
-  transcriptFee Float    @default(5) @map("transcript_fee")
-  clearanceFee  Float    @default(15) @map("clearance_fee")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  id                          String   @id @default("default")
+  transcriptFee               Float    @default(5) @map("transcript_fee")
+  clearanceFee                Float    @default(15) @map("clearance_fee")
+  tuitionSemester1PaymentOpen Boolean  @default(false) @map("tuition_semester1_payment_open")
+  tuitionSemester2PaymentOpen Boolean  @default(false) @map("tuition_semester2_payment_open")
+  updatedAt                   DateTime @updatedAt @map("updated_at")
 
   @@map("university_financial_settings")
 }

@@ -130,7 +130,7 @@ export function PublicNavbar() {
               <LanguageSwitcher />
               <button
                 type="button"
-                className="grid size-9 shrink-0 place-items-center rounded-xl border border-zinc-200/80 bg-white text-zinc-800 shadow-sm transition hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 sm:size-10"
+                className="grid size-9 shrink-0 place-items-center rounded-xl border border-zinc-200/80 bg-white text-zinc-800 shadow-sm transition hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 sm:size-10"
                 aria-expanded={open}
                 aria-controls="public-mobile-menu"
                 aria-label={open ? t('navMenuClose') : t('navMenuOpen')}

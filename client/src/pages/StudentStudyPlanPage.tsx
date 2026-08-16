@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMyStudyPlanQuery } from '../api/hooks.js';
+import { AcademicStandingAiCard } from '../components/ai/AcademicStandingAiCard.js';
 import { getStudyYearLabel } from '../lib/department-labels.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Card } from '../components/ui/Card.js';
@@ -8,6 +9,7 @@ import { DataTable } from '../components/ui/DataTable.js';
 import { LoadingState } from '../components/ui/LoadingState.js';
 import { PageHeader } from '../components/ui/PageHeader.js';
 import { cn } from '../lib/cn.js';
+import { isFailingTotal } from '../lib/grade-rules.js';
 
 type StudyPlanCourse = {
   id: string;
@@ -62,6 +64,8 @@ export function StudentStudyPlanPage() {
         title={t('headings.studentStudyPlan')}
         description={t('studyPlan.lead')}
       />
+
+      <AcademicStandingAiCard />
 
       <div className="flex flex-wrap gap-2">
         {yearOptions.map((year) => (
@@ -156,7 +160,22 @@ export function StudentStudyPlanPage() {
               {
                 key: 'total',
                 header: t('studyPlan.total'),
-                render: (r) => (r.totalScore != null ? String(r.totalScore) : '—'),
+                render: (r) =>
+                  r.totalScore == null ? (
+                    '—'
+                  ) : (
+                    <span
+                      className={cn(
+                        isFailingTotal(r.totalScore) &&
+                          'font-semibold text-red-600 dark:text-red-400'
+                      )}
+                    >
+                      {r.totalScore}
+                      {isFailingTotal(r.totalScore) ? (
+                        <span className="ms-2 text-xs">({t('studyPlan.courseFailed')})</span>
+                      ) : null}
+                    </span>
+                  ),
               },
             ]}
             rows={termBlock.courses}

@@ -28,3 +28,9 @@ export const faqChatSchema = z.object({
 });
 
 export type FaqChatInput = z.infer<typeof faqChatSchema>;
+
+export const explainAcademicStandingSchema = z.object({
+  language: z.enum(['ar', 'en']).optional(),
+});
+
+export type ExplainAcademicStandingInput = z.infer<typeof explainAcademicStandingSchema>;

@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { tuitionPaymentReferenceSchema } from '../../lib/payment-reference.js';
 
-export const simulatePaymentSchema = z.object({
-  installmentId: z.string().uuid(),
+export const simulatePaymentSchema = z.object({  installmentId: z.string().uuid(),
+  referenceCode: tuitionPaymentReferenceSchema.optional(),
 });
 
 export const discountRequestSchema = z.object({

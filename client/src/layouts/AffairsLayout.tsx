@@ -7,12 +7,14 @@ import {
   Megaphone,
   Newspaper,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { DashboardShell, type NavItem } from './DashboardShell.js';
 
 const navItems: NavItem[] = [
   { to: '/affairs', labelKey: 'affairs.dashboard', icon: LayoutDashboard, end: true },
   { to: '/affairs/students', labelKey: 'affairs.students', icon: Users },
+  { to: '/affairs/tuition', labelKey: 'affairs.tuition', icon: Wallet },
   { to: '/affairs/password-resets', labelKey: 'affairs.passwordResets', icon: KeyRound },
   { to: '/affairs/transcripts', labelKey: 'affairs.transcripts', icon: FileBadge },
   { to: '/affairs/clearances', labelKey: 'affairs.clearances', icon: FileCheck },

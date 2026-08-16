@@ -19,5 +19,10 @@ export function createAdminRouter(controller: AdminController, authenticate: Req
     requireRoles('ADMIN'),
     asyncHandler(controller.updateFinancialSettings.bind(controller))
   );
+  r.patch(
+    '/financial-settings/tuition-payment-gates',
+    requireRoles('ADMIN'),
+    asyncHandler(controller.updateTuitionPaymentGates.bind(controller))
+  );
   return r;
 }

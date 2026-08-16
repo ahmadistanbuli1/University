@@ -16,6 +16,7 @@ import { AdminUsersPage } from '../pages/AdminUsersPage.js';
 import { AffairsClearancePage } from '../pages/AffairsClearancePage.js';
 import { AffairsNewsPage } from '../pages/AffairsNewsPage.js';
 import { AffairsStudentsPage } from '../pages/AffairsStudentsPage.js';
+import { AffairsTuitionPage } from '../pages/AffairsTuitionPage.js';
 import { AffairsPasswordResetsPage } from '../pages/AffairsPasswordResetsPage.js';
 import { AffairsDashboardPage } from '../pages/AffairsDashboardPage.js';
 import { AffairsTranscriptsPage } from '../pages/AffairsTranscriptsPage.js';
@@ -113,6 +114,7 @@ export function AppRouter() {
           <Route path="news" element={<NewsTimelinePage basePath="/student/news" />} />
           <Route path="news/:id" element={<NewsDetailRoute backTo="/student/news" />} />
           <Route path="security" element={<StudentSecurityPage />} />
+          <Route path="security/reset-request" element={<StudentSecurityPage />} />
         </Route>
 
         <Route
@@ -165,6 +167,7 @@ export function AppRouter() {
         >
           <Route index element={<AffairsDashboardPage />} />
           <Route path="students" element={<AffairsStudentsPage />} />
+          <Route path="tuition" element={<AffairsTuitionPage />} />
           <Route path="password-resets" element={<AffairsPasswordResetsPage />} />
           <Route path="transcripts" element={<AffairsTranscriptsPage />} />
           <Route path="clearances" element={<AffairsClearancePage />} />

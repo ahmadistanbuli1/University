@@ -53,8 +53,13 @@ export const FAQ_KNOWLEDGE_BASE: FaqEntry[] = [
   },
   {
     id: 'study_plan',
-    ar: 'الخطة الدراسية: من «الخطة الدراسية» تعرض مواد كل سنة حسب الفصل الأول والثاني مع درجات العملي والنظري ومعدل السنة/الفصل عند توفرها.',
-    en: 'Study plan: under Study plan you see courses by year for first and second term, with practical/theory scores and year/term GPA when available.',
+    ar: 'الخطة الدراسية: من «الخطة الدراسية» تعرض مواد كل سنة حسب الفصل الأول والثاني مع درجات العملي والنظري ومعدل السنة/الفصل عند توفرها. يمكن استخدام «اشرح وضعي الدراسي» لملخص ذكي مبني على بياناتك في النظام فقط.',
+    en: 'Study plan: under Study plan you see courses by year for first and second term, with practical/theory scores and year/term GPA when available. Use Explain my academic standing for an AI summary based only on your portal data.',
+  },
+  {
+    id: 'academic_standing_ai',
+    ar: 'مساعد الوضع الدراسي: من «الخطة الدراسية» أو «الدرجات والمعدل» اضغط «اشرح وضعي الدراسي» للحصول على ملخص عن تقدمك والمواد المكتملة/المعلّقة. الملخص يعتمد على بيانات حسابك فقط ولا يغيّر أي درجات.',
+    en: 'Academic standing assistant: on Study plan or Grades & GPA, tap Explain my academic standing for a short progress summary. It uses only your account data and never changes grades.',
   },
   {
     id: 'courses',

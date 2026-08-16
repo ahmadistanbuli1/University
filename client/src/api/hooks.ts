@@ -123,7 +123,7 @@ export function useMyTranscriptsQuery() {
 export function useRequestTranscriptMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { confirmPayment: true }) => {
+    mutationFn: async (body: { confirmPayment: true; paymentReference: string }) => {
       const { data } = await axiosInstance.post<unknown>(
         '/api/student-services/transcripts',
         body
@@ -369,7 +369,7 @@ export function useMyClearancesQuery() {
 export function useRequestClearanceMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { confirmPayment: true }) => {
+    mutationFn: async (body: { confirmPayment: true; paymentReference: string }) => {
       const { data } = await axiosInstance.post<unknown>(
         '/api/student-services/clearances',
         body
@@ -910,6 +910,54 @@ export function useAffairsStudentsQuery(params: {
   });
 }
 
+export type AffairsTuitionSemesterStatus = {
+  status: 'PENDING' | 'PARTIAL' | 'PAID' | 'MISSING';
+  amountDue: number;
+  amountPaid: number;
+  remaining: number;
+};
+
+export type AffairsTuitionStudentRow = {
+  id: string;
+  academicNumber: string;
+  academicYear: string;
+  currentSemester: number;
+  user: { id: string; name: string; email: string; active: boolean };
+  department: { id: string; name: string; college: { id: string; name: string } };
+  tuition: {
+    semester1: AffairsTuitionSemesterStatus;
+    semester2: AffairsTuitionSemesterStatus;
+    overallStatus: 'PENDING' | 'PARTIAL' | 'PAID';
+  };
+};
+
+export function useAffairsTuitionStudentsQuery(params: {
+  page: number;
+  search?: string;
+  collegeId?: string;
+}) {
+  return useQuery({
+    queryKey: ['affairs', 'tuition-students', params],
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<{
+        items: AffairsTuitionStudentRow[];
+        total: number;
+        page: number;
+        pageSize: number;
+      }>('/api/student-services/affairs/tuition-students', {
+        params: {
+          page: params.page,
+          pageSize: 20,
+          search: params.search || undefined,
+          collegeId: params.collegeId || undefined,
+        },
+      });
+      return data;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useManagerStudentsQuery(params: {
   page: number;
   search?: string;
@@ -1192,6 +1240,10 @@ export function useAdminDashboardQuery() {
 export type AdminFinancialSettings = {
   transcriptFee: number;
   clearanceFee: number;
+  tuitionPaymentGates: {
+    semester1Open: boolean;
+    semester2Open: boolean;
+  };
   updatedAt: string;
   colleges: Array<{
     id: string;
@@ -1200,6 +1252,23 @@ export type AdminFinancialSettings = {
     semesterAmount: number;
   }>;
 };
+
+export function useUpdateTuitionPaymentGatesMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { semester1Open: boolean; semester2Open: boolean }) => {
+      const { data } = await axiosInstance.patch<AdminFinancialSettings>(
+        '/api/admin/financial-settings/tuition-payment-gates',
+        body
+      );
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin', 'financial-settings'] });
+      void qc.invalidateQueries({ queryKey: ['tuition'] });
+    },
+  });
+}
 
 export function useAdminFinancialSettingsQuery() {
   return useQuery({
@@ -1583,6 +1652,18 @@ export function useFaqChatMutation() {
   });
 }
 
+export function useExplainAcademicStandingMutation() {
+  return useMutation({
+    mutationFn: async (body?: { language?: 'ar' | 'en' }) => {
+      const { data } = await axiosInstance.post<{ explanation: string }>(
+        '/api/ai/explain-academic-standing',
+        body ?? {}
+      );
+      return data;
+    },
+  });
+}
+
 export function useCreateNewsMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -1652,6 +1733,10 @@ export type TuitionSummary = {
   totalPaid: number;
   totalRemaining: number;
   overallStatus: string;
+  paymentGates: {
+    semester1Open: boolean;
+    semester2Open: boolean;
+  };
   installments: Array<{
     id: string;
     label: string;
@@ -1699,12 +1784,12 @@ export function usePayInstallmentQuery(installmentId?: string) {
 export function useSimulatePaymentMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (installmentId: string) => {
+    mutationFn: async (body: { installmentId: string; referenceCode: string }) => {
       const { data } = await axiosInstance.post<{
         referenceCode: string;
         amountPaid: number;
         paidAt: string;
-      }>('/api/tuition/payments/simulate', { installmentId });
+      }>('/api/tuition/payments/simulate', body);
       return data;
     },
     onSuccess: () => {

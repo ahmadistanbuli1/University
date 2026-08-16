@@ -177,7 +177,7 @@ export function createApp(env: Env) {
 
   const activityLogController = new ActivityLogController(auditService);
 
-  const aiService = new AiService(env, prisma);
+  const aiService = new AiService(env, prisma, academicService);
   const aiController = new AiController(aiService, newsService);
 
   const testimonialsRepo = new TestimonialsRepository(prisma);

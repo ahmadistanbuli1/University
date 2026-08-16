@@ -189,6 +189,56 @@ export class StudentServicesRepository {
     });
   }
 
+  listStudentsWithTuition(params: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    collegeId?: string;
+  }) {
+    const skip = (params.page - 1) * params.pageSize;
+    const where: {
+      department?: { collegeId: string };
+      OR?: Array<{
+        academicNumber?: { contains: string; mode: 'insensitive' };
+        user?: {
+          name?: { contains: string; mode: 'insensitive' };
+          email?: { contains: string; mode: 'insensitive' };
+        };
+      }>;
+    } = {};
+    if (params.collegeId) where.department = { collegeId: params.collegeId };
+    if (params.search?.trim()) {
+      const q = params.search.trim();
+      where.OR = [
+        { academicNumber: { contains: q, mode: 'insensitive' } },
+        { user: { name: { contains: q, mode: 'insensitive' } } },
+        { user: { email: { contains: q, mode: 'insensitive' } } },
+      ];
+    }
+    return Promise.all([
+      this.db.student.findMany({
+        where,
+        skip,
+        take: params.pageSize,
+        orderBy: { academicNumber: 'asc' },
+        include: {
+          user: { select: { id: true, name: true, email: true, active: true } },
+          department: { include: { college: { select: { id: true, name: true } } } },
+          tuitionInstallments: {
+            select: {
+              academicYear: true,
+              semesterKey: true,
+              amountDue: true,
+              amountPaid: true,
+              status: true,
+            },
+          },
+        },
+      }),
+      this.db.student.count({ where }),
+    ]);
+  }
+
   listStudents(params: {
     page: number;
     pageSize: number;

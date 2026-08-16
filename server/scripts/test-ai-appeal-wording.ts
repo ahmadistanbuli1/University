@@ -1,9 +1,12 @@
 import { loadEnv } from '../src/config.js';
+import { AcademicRepository } from '../src/domains/academic/academic.repository.js';
+import { AcademicService } from '../src/domains/academic/academic.service.js';
 import { AiService } from '../src/domains/ai/ai.service.js';
 import { prisma } from '../src/lib/prisma.js';
 
 const env = loadEnv();
-const ai = new AiService(env, prisma);
+const academic = new AcademicService(new AcademicRepository(prisma), null, null);
+const ai = new AiService(env, prisma, academic);
 
 const result = await ai.suggestAppealWording({
   reason: 'درجتي ناقصة والتصحيح كان غلط',

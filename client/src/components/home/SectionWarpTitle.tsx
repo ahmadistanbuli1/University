@@ -1,6 +1,4 @@
-import WarpText from '../ui/WarpText.js';
-import { useAppSelector } from '../../hooks/redux.js';
-import { BRAND } from '../../lib/brand.js';
+import { TextAnimate } from '../ui/text-animate.js';
 import { cn } from '../../lib/cn.js';
 
 type SectionWarpTitleProps = {
@@ -8,29 +6,25 @@ type SectionWarpTitleProps = {
   className?: string;
 };
 
-/** Centered WarpText heading used above homepage sections. */
+/** Centered animated heading used above homepage sections. */
 export function SectionWarpTitle({ text, className }: SectionWarpTitleProps) {
-  const isDark = useAppSelector((s) => s.theme.mode === 'dark');
-
   return (
-    <div className={cn('mx-auto mb-6 w-full max-w-3xl sm:mb-8', className)}>
-      <WarpText
-        text={text}
-        color={isDark ? '#f4f4f5' : BRAND.primary}
-        warpStrength={0.08}
-        warpScale={1.7}
-        speed={0.55}
-        pointerInfluence={0.42}
-        pointerStrength={0.38}
-        refraction={0.018}
-        ripple
-        fontSize="clamp(2.25rem, 5.5vw, 3.75rem)"
-        fontWeight={800}
-        letterSpacing="-0.04em"
-        lineHeight={0.95}
-        className="!min-h-0"
-        style={{ height: '110px' }}
-      />
+    <div className={cn('mx-auto mb-6 w-full max-w-3xl text-center sm:mb-8', className)}>
+      <TextAnimate
+        as="h2"
+        by="word"
+        animation="blurInUp"
+        startOnView
+        once
+        duration={0.45}
+        delay={0.05}
+        className={cn(
+          'm-0 text-center text-[clamp(1.85rem,4.5vw,3rem)] font-extrabold leading-tight tracking-tight',
+          'text-zinc-900 dark:text-white'
+        )}
+      >
+        {text}
+      </TextAnimate>
     </div>
   );
 }

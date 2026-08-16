@@ -16,3 +16,10 @@ export const updateFinancialSettingsSchema = z.object({
 });
 
 export type UpdateFinancialSettingsInput = z.infer<typeof updateFinancialSettingsSchema>;
+
+export const updateTuitionPaymentGatesSchema = z.object({
+  semester1Open: z.boolean(),
+  semester2Open: z.boolean(),
+});
+
+export type UpdateTuitionPaymentGatesInput = z.infer<typeof updateTuitionPaymentGatesSchema>;

@@ -6,6 +6,7 @@ import {
   installmentDisplayLabel,
   isInstallmentFullyPaid,
   sortInstallments,
+  tuitionPayBlockReason,
 } from '../lib/tuition-utils.js';
 import { Alert } from '../components/ui/Alert.js';
 import { StatusBadge } from '../components/ui/StatusBadge.js';
@@ -22,6 +23,7 @@ export function StudentTuitionPage() {
   if (isLoading) return <LoadingState />;
   if (isError || !data) return <Alert variant="error">{t('messages.loadError')}</Alert>;
 
+  const gates = data.paymentGates ?? { semester1Open: false, semester2Open: false };
   const installments = sortInstallments(data.installments);
   const sem1 = installments.find((i) => i.semesterKey === 'semester-1') ?? installments[0];
   const sem2 = installments.find((i) => i.semesterKey === 'semester-2') ?? installments[1];
@@ -54,13 +56,9 @@ export function StudentTuitionPage() {
       <div className="grid gap-4 md:grid-cols-2">
         {displaySlots.map((inst) => {
           const title = installmentDisplayLabel(inst, t);
-          const payable = canPayInstallment(installments, inst);
-          const locked =
-            inst.semesterKey === 'semester-2' &&
-            !payable &&
-            !isInstallmentFullyPaid(inst) &&
-            inst.remaining > 0;
+          const payable = canPayInstallment(installments, inst, gates);
           const paid = isInstallmentFullyPaid(inst);
+          const blockReason = tuitionPayBlockReason(inst, installments, gates, t);
 
           return (
             <Card
@@ -101,9 +99,7 @@ export function StudentTuitionPage() {
                 </p>
               </div>
 
-              {locked ? (
-                <Alert variant="info">{t('tuition.payFirstSemesterFirst')}</Alert>
-              ) : null}
+              {blockReason ? <Alert variant="info">{blockReason}</Alert> : null}
 
               {payable ? (
                 <Link

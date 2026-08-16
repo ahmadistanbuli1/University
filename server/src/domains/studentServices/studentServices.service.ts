@@ -99,7 +99,7 @@ export class StudentServicesService {
   async requestTranscript(
     userId: string,
     role: UserRole,
-    input: { confirmPayment: true }
+    input: { confirmPayment: true; paymentReference: string }
   ) {
     if (role !== 'STUDENT' && role !== 'FACULTY') {
       throw new AppError(403, 'Forbidden');
@@ -115,7 +115,7 @@ export class StudentServicesService {
     if (active) {
       throw new AppError(409, 'You already have an active transcript request');
     }
-    const paymentReference = `TR-${Date.now().toString(36).toUpperCase()}`;
+    const paymentReference = input.paymentReference;
     const paidAt = new Date();
     const { transcriptFee } = await getServiceFees(prisma);
     const req = await this.repo.createTranscriptRequest({
@@ -411,6 +411,68 @@ export class StudentServicesService {
     return { items, total, page: params.page, pageSize: params.pageSize };
   }
 
+  async listTuitionStudents(
+    role: UserRole,
+    params: {
+      page: number;
+      pageSize: number;
+      search?: string;
+      collegeId?: string;
+    }
+  ) {
+    if (role !== 'AFFAIRS' && role !== 'ADMIN') {
+      throw new AppError(403, 'Forbidden');
+    }
+    const [rows, total] = await this.repo.listStudentsWithTuition(params);
+
+    const items = rows.map((row) => {
+      const yearInstallments = row.tuitionInstallments.filter(
+        (i) => i.academicYear === row.academicYear
+      );
+      const mapSem = (key: string) => {
+        const inst = yearInstallments.find((i) => i.semesterKey === key);
+        if (!inst) {
+          return { status: 'MISSING' as const, amountDue: 0, amountPaid: 0, remaining: 0 };
+        }
+        const amountDue = Number(inst.amountDue);
+        const amountPaid = Number(inst.amountPaid);
+        return {
+          status: inst.status as 'PENDING' | 'PARTIAL' | 'PAID',
+          amountDue,
+          amountPaid,
+          remaining: Math.max(0, amountDue - amountPaid),
+        };
+      };
+      const semester1 = mapSem('semester-1');
+      const semester2 = mapSem('semester-2');
+      const bothPaid = semester1.status === 'PAID' && semester2.status === 'PAID';
+      const anyPaid =
+        semester1.status === 'PAID' ||
+        semester1.status === 'PARTIAL' ||
+        semester2.status === 'PAID' ||
+        semester2.status === 'PARTIAL';
+      return {
+        id: row.id,
+        academicNumber: row.academicNumber,
+        academicYear: row.academicYear,
+        currentSemester: row.currentSemester,
+        user: row.user,
+        department: {
+          id: row.department.id,
+          name: row.department.name,
+          college: row.department.college,
+        },
+        tuition: {
+          semester1,
+          semester2,
+          overallStatus: bothPaid ? ('PAID' as const) : anyPaid ? ('PARTIAL' as const) : ('PENDING' as const),
+        },
+      };
+    });
+
+    return { items, total, page: params.page, pageSize: params.pageSize };
+  }
+
   async updateStudentProfile(
     actorUserId: string,
     role: UserRole,
@@ -646,7 +708,11 @@ export class StudentServicesService {
     return { absolutePath, fileName };
   }
 
-  async requestClearance(userId: string, role: UserRole, input: { confirmPayment: true }) {
+  async requestClearance(
+    userId: string,
+    role: UserRole,
+    input: { confirmPayment: true; paymentReference: string }
+  ) {
     if (role !== 'STUDENT' && role !== 'FACULTY') {
       throw new AppError(403, 'Forbidden');
     }
@@ -661,7 +727,7 @@ export class StudentServicesService {
     if (active) {
       throw new AppError(409, 'You already have an active clearance request');
     }
-    const paymentReference = `CL-${Date.now().toString(36).toUpperCase()}`;
+    const paymentReference = input.paymentReference;
     const paidAt = new Date();
     const { clearanceFee } = await getServiceFees(prisma);
     const req = await this.repo.createClearanceRequest({

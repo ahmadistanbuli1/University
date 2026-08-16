@@ -4,8 +4,9 @@ import { useTuitionSummaryQuery } from '../api/hooks.js';
 import {
   canPayInstallment,
   isInstallmentFullyPaid,
-  isSecondSemesterPaymentOpen,
+  isSemesterPaymentOpen,
   sortInstallments,
+  tuitionPayBlockReason,
   type TuitionNewsItem,
 } from '../lib/tuition-utils.js';
 import { StatusBadge } from './ui/StatusBadge.js';
@@ -88,17 +89,16 @@ export function StudentTuitionPaySection({ newsItems }: StudentTuitionPaySection
 
   if (!tuition?.installments?.length) return null;
 
+  const gates = tuition.paymentGates ?? { semester1Open: false, semester2Open: false };
   const installments = sortInstallments(tuition.installments);
   const sem1 = installments.find((i) => i.semesterKey === 'semester-1') ?? installments[0];
   const sem2 = installments.find((i) => i.semesterKey === 'semester-2') ?? installments[1];
   if (!sem1 || !sem2) return null;
 
-  const secondOpen = isSecondSemesterPaymentOpen(newsItems);
-  const sem1Paid = isInstallmentFullyPaid(sem1);
-  const sem1CanPay = sem1.remaining > 0.01;
-  const sem2CanPay = canPayInstallment(installments, sem2);
-  const sem2Active = secondOpen && sem2CanPay;
-  const sem2Dimmed = (!secondOpen || !sem1Paid) && sem2.remaining > 0.01;
+  const sem1CanPay = canPayInstallment(installments, sem1, gates);
+  const sem2CanPay = canPayInstallment(installments, sem2, gates);
+  const sem1Dimmed = !isSemesterPaymentOpen('semester-1', gates) && sem1.remaining > 0.01;
+  const sem2Dimmed = !sem2CanPay && sem2.remaining > 0.01;
 
   const latestTuitionNews = newsItems
     .filter((n) => n.category === 'TUITION')
@@ -122,9 +122,10 @@ export function StudentTuitionPaySection({ newsItems }: StudentTuitionPaySection
           amountPaid={sem1.amountPaid}
           remaining={sem1.remaining}
           status={sem1.status}
-          payHref={`/student/pay/${sem1.id}`}
+          payHref={sem1CanPay ? `/student/pay/${sem1.id}` : undefined}
           active={sem1CanPay}
-          dimmed={false}
+          dimmed={sem1Dimmed}
+          hint={tuitionPayBlockReason(sem1, installments, gates, t)}
         />
         <PayCard
           title={t('tuition.paySecondSemesterFees')}
@@ -132,16 +133,10 @@ export function StudentTuitionPaySection({ newsItems }: StudentTuitionPaySection
           amountPaid={sem2.amountPaid}
           remaining={sem2.remaining}
           status={sem2.status}
-          payHref={sem2Active ? `/student/pay/${sem2.id}` : undefined}
-          active={sem2Active}
+          payHref={sem2CanPay ? `/student/pay/${sem2.id}` : undefined}
+          active={sem2CanPay}
           dimmed={sem2Dimmed}
-          hint={
-            !secondOpen
-              ? t('tuition.secondSemesterWaitingAdmin')
-              : !sem1Paid
-                ? t('tuition.payFirstSemesterFirst')
-                : undefined
-          }
+          hint={tuitionPayBlockReason(sem2, installments, gates, t)}
         />
       </div>
     </section>

@@ -1,6 +1,6 @@
 import type { AuditService } from '../audit/audit.service.js';
 import type { AdminRepository } from './admin.repository.js';
-import type { UpdateFinancialSettingsInput } from './admin.schemas.js';
+import type { UpdateFinancialSettingsInput, UpdateTuitionPaymentGatesInput } from './admin.schemas.js';
 export class AdminService {
   constructor(
     private readonly repo: AdminRepository,
@@ -56,6 +56,21 @@ export class AdminService {
         transcriptFee: input.transcriptFee,
         clearanceFee: input.clearanceFee,
         collegeTuitionRows: input.collegeTuitions.length,
+      },
+    });
+    return updated;
+  }
+
+  async updateTuitionPaymentGates(adminId: string, input: UpdateTuitionPaymentGatesInput) {
+    const updated = await this.repo.updateTuitionPaymentGates(input);
+    await this.audit.log({
+      userId: adminId,
+      action: 'UPDATE_TUITION_PAYMENT_GATES',
+      entity: 'university_financial_settings',
+      entityId: 'default',
+      details: {
+        semester1Open: input.semester1Open,
+        semester2Open: input.semester2Open,
       },
     });
     return updated;

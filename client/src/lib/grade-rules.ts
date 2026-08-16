@@ -8,6 +8,11 @@ export function isPracticalPass(practical: number): boolean {
   return practical >= PRACTICAL_PASS_MIN;
 }
 
+/** Course total below 58 is a fail (58–59 are raised to 60 on publish). */
+export function isFailingTotal(total: number): boolean {
+  return total < PASS_RAW_SUM_MIN;
+}
+
 export function computePublishedTotal(practical: number, theory: number): {
   rawTotal: number;
   assistanceBonus: number;

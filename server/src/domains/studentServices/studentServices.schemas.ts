@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { passwordSchema } from '../../lib/password-policy.js';
+import {
+  clearancePaymentReferenceSchema,
+  transcriptPaymentReferenceSchema,
+} from '../../lib/payment-reference.js';
 
 export const createAppealSchema = z.object({
   examResultId: z.string().uuid(),
@@ -13,6 +17,7 @@ export const updateAppealSchema = z.object({
 
 export const requestTranscriptSchema = z.object({
   confirmPayment: z.literal(true),
+  paymentReference: transcriptPaymentReferenceSchema,
 });
 
 export const processTranscriptSchema = z.discriminatedUnion('action', [
@@ -37,6 +42,13 @@ export const listStudentsQuerySchema = z.object({
   search: z.string().max(120).optional(),
   departmentId: z.string().uuid().optional(),
   studyYear: z.coerce.number().int().min(1).max(6).optional(),
+});
+
+export const listTuitionStudentsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  search: z.string().max(120).optional(),
+  collegeId: z.string().uuid().optional(),
 });
 
 export const affairsUpdateStudentSchema = z.object({
@@ -68,6 +80,7 @@ export const affairsCreateStudentSchema = z.object({
 
 export const requestClearanceSchema = z.object({
   confirmPayment: z.literal(true),
+  paymentReference: clearancePaymentReferenceSchema,
 });
 
 export const processClearanceSchema = z.discriminatedUnion('action', [

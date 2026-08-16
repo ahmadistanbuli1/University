@@ -109,6 +109,11 @@ export function createStudentServicesRouter(
     asyncHandler(controller.affairsDashboard.bind(controller))
   );
   r.get(
+    '/affairs/tuition-students',
+    requireRoles('AFFAIRS', 'ADMIN'),
+    asyncHandler(controller.listTuitionStudents.bind(controller))
+  );
+  r.get(
     '/students',
     requireRoles('AFFAIRS', 'ADMIN', 'MANAGER', 'EXAM_OFFICER'),
     asyncHandler(controller.listStudents.bind(controller))

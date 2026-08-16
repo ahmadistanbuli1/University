@@ -35,7 +35,8 @@ export class TuitionController {
     const result = await this.svc.simulatePayment(
       req.authUser!.id,
       req.authUser!.role,
-      body.installmentId
+      body.installmentId,
+      body.referenceCode
     );
     res.status(201).json(result);
   };

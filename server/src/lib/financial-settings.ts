@@ -23,9 +23,35 @@ export async function ensureUniversityFinancialSettings(prisma: PrismaClient) {
       id: 'default',
       transcriptFee: DEFAULT_TRANSCRIPT_FEE,
       clearanceFee: DEFAULT_CLEARANCE_FEE,
+      tuitionSemester1PaymentOpen: false,
+      tuitionSemester2PaymentOpen: false,
     },
     update: {},
   });
+}
+
+export async function getTuitionPaymentGates(prisma: PrismaClient) {
+  await ensureUniversityFinancialSettings(prisma);
+  const settings = await prisma.universityFinancialSettings.findUniqueOrThrow({
+    where: { id: 'default' },
+  });
+  return {
+    semester1Open: settings.tuitionSemester1PaymentOpen,
+    semester2Open: settings.tuitionSemester2PaymentOpen,
+  };
+}
+
+export function assertSemesterPaymentOpen(
+  semesterKey: string,
+  gates: { semester1Open: boolean; semester2Open: boolean }
+) {
+  if (semesterKey === 'semester-1' && !gates.semester1Open) {
+    return 'First semester tuition payment is not open yet. Please check back later.';
+  }
+  if (semesterKey === 'semester-2' && !gates.semester2Open) {
+    return 'Second semester tuition payment is not open yet. Please check back later.';
+  }
+  return null;
 }
 
 export async function getServiceFees(prisma: PrismaClient) {

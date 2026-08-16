@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -6,6 +7,7 @@ import {
   useTestimonialsQuery,
   type TestimonialItem,
 } from '../api/hooks.js';
+import { MotionDialog } from '../components/motion/MotionDialog.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
 import { Card } from '../components/ui/Card.js';
@@ -17,6 +19,7 @@ export function AdminTestimonialsPage() {
   const { t } = useTranslation('nav');
   const { data, isLoading, isError } = useTestimonialsQuery();
   const remove = useAdminDeleteTestimonialMutation();
+  const [deleteTarget, setDeleteTarget] = useState<TestimonialItem | null>(null);
 
   if (isLoading) return <LoadingState />;
   if (isError) return <Alert variant="error">{t('messages.loadError')}</Alert>;
@@ -55,13 +58,7 @@ export function AdminTestimonialsPage() {
                   size="sm"
                   className="shrink-0"
                   disabled={remove.isPending}
-                  onClick={() => {
-                    if (!window.confirm(t('testimonials.confirmDelete'))) return;
-                    remove.mutate(item.id, {
-                      onSuccess: () => toast.success(t('testimonials.deleted')),
-                      onError: () => toast.error(t('messages.loadError')),
-                    });
-                  }}
+                  onClick={() => setDeleteTarget(item)}
                 >
                   <Trash2 className="size-4" aria-hidden />
                   {t('testimonials.delete')}
@@ -71,6 +68,38 @@ export function AdminTestimonialsPage() {
           ))}
         </ul>
       )}
+
+      <MotionDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        title={t('testimonials.delete')}
+      >
+        <p className="text-sm text-zinc-600 dark:text-zinc-300">
+          {t('testimonials.confirmDelete')}
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={() => setDeleteTarget(null)}>
+            {t('labels.cancel')}
+          </Button>
+          <Button
+            type="button"
+            variant="danger"
+            disabled={remove.isPending}
+            onClick={() => {
+              if (!deleteTarget) return;
+              remove.mutate(deleteTarget.id, {
+                onSuccess: () => {
+                  toast.success(t('testimonials.deleted'));
+                  setDeleteTarget(null);
+                },
+                onError: () => toast.error(t('messages.loadError')),
+              });
+            }}
+          >
+            {t('testimonials.delete')}
+          </Button>
+        </div>
+      </MotionDialog>
     </section>
   );
 }

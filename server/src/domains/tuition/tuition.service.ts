@@ -1,6 +1,6 @@
 import type { UserRole } from '@prisma/client';
 import { AppError } from '../../utils/AppError.js';
-import { resolveStudentSemesterTuition } from '../../lib/financial-settings.js';
+import { resolveStudentSemesterTuition, getTuitionPaymentGates, assertSemesterPaymentOpen } from '../../lib/financial-settings.js';
 import { prisma } from '../../lib/prisma.js';
 import type { AuditService } from '../audit/audit.service.js';
 import type { NotificationDispatchService } from '../notifications/notification.service.js';
@@ -53,6 +53,7 @@ export class TuitionService {
         totalRemaining: 0,
         overallStatus: 'PAID' as const,
         installments: [],
+        paymentGates: { semester1Open: false, semester2Open: false },
         collegeConfig: null,
       };
     }
@@ -83,6 +84,8 @@ export class TuitionService {
       student.currentSemester
     );
 
+    const paymentGates = await getTuitionPaymentGates(prisma);
+
     const totalRemaining = Math.max(0, totalDue - totalPaid);
     const overallStatus =
       totalRemaining <= 0 ? 'PAID' : totalPaid > 0 ? 'PARTIAL' : 'PENDING';
@@ -93,6 +96,7 @@ export class TuitionService {
       totalRemaining,
       overallStatus,
       installments: rows,
+      paymentGates,
       collegeConfig: {
         totalAmount: collegeConfig.annualAmount,
         semesterAmount: collegeConfig.semesterAmount,
@@ -117,6 +121,12 @@ export class TuitionService {
       await assertFirstSemesterPaid(this.repo, student.id, inst.academicYear);
     }
 
+    const paymentGates = await getTuitionPaymentGates(prisma);
+    const gateMessage = assertSemesterPaymentOpen(inst.semesterKey, paymentGates);
+    if (gateMessage) {
+      throw new AppError(403, gateMessage, 'TUITION_PAYMENT_CLOSED');
+    }
+
     const due = Number(inst.amountDue);
     const paid = Number(inst.amountPaid);
     return {
@@ -137,7 +147,12 @@ export class TuitionService {
     };
   }
 
-  async simulatePayment(userId: string, role: UserRole, installmentId: string) {
+  async simulatePayment(
+    userId: string,
+    role: UserRole,
+    installmentId: string,
+    referenceCode?: string
+  ) {
     if (role !== 'STUDENT' && role !== 'FACULTY') {
       throw new AppError(403, 'Forbidden');
     }
@@ -153,6 +168,12 @@ export class TuitionService {
       await assertFirstSemesterPaid(this.repo, student.id, inst.academicYear);
     }
 
+    const paymentGates = await getTuitionPaymentGates(prisma);
+    const gateMessage = assertSemesterPaymentOpen(inst.semesterKey, paymentGates);
+    if (gateMessage) {
+      throw new AppError(403, gateMessage, 'TUITION_PAYMENT_CLOSED');
+    }
+
     const due = Number(inst.amountDue);
     const paid = Number(inst.amountPaid);
     const remaining = Math.max(0, due - paid);
@@ -160,12 +181,12 @@ export class TuitionService {
       throw new AppError(400, 'Installment already paid');
     }
 
-    const referenceCode = genReference();
+    const referenceCodeFinal = referenceCode?.trim() || genReference();
     await this.repo.createPayment({
       studentId: student.id,
       installmentId: inst.id,
       amount: remaining,
-      referenceCode,
+      referenceCode: referenceCodeFinal,
     });
 
     const newPaid = paid + remaining;
@@ -176,13 +197,13 @@ export class TuitionService {
       userId,
       action: 'TUITION_PAYMENT',
       entity: 'tuition_payments',
-      entityId: referenceCode,
+      entityId: referenceCodeFinal,
       details: { installmentId, amount: remaining },
     });
 
     return {
       success: true,
-      referenceCode,
+      referenceCode: referenceCodeFinal,
       amountPaid: remaining,
       paidAt: new Date().toISOString(),
       installmentStatus: status,

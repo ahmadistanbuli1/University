@@ -168,8 +168,6 @@ export function MyNewsPage({ variant, createPath }: MyNewsPageProps) {
     <section className="flex flex-col gap-6">
       <PageHeader title={t('headings.myNews')} />
 
-      <Alert variant="info">{t('news.myNewsLead')}</Alert>
-
       <div className="flex flex-wrap gap-2">
         <Link
           to={createPath}

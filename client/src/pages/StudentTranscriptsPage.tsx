@@ -9,6 +9,7 @@ import {
 } from '../api/hooks.js';
 import { PaymentQr } from '../components/PaymentQr.js';
 import { MotionDialog } from '../components/motion/MotionDialog.js';
+import { createServicePaymentReference } from '../lib/payment-reference.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
 import { DataTable } from '../components/ui/DataTable.js';
@@ -51,7 +52,17 @@ export function StudentTranscriptsPage() {
   const fees = useServiceFeesQuery();
   const req = useRequestTranscriptMutation();
   const [payOpen, setPayOpen] = useState(false);
-  const paymentPreviewRef = `TR-PREVIEW-${Date.now().toString(36).toUpperCase()}`;
+  const [paymentRef, setPaymentRef] = useState<string | null>(null);
+
+  const openPayDialog = () => {
+    setPaymentRef(createServicePaymentReference('TR'));
+    setPayOpen(true);
+  };
+
+  const closePayDialog = () => {
+    setPayOpen(false);
+    setPaymentRef(null);
+  };
 
   if (isLoading) return <LoadingState />;
   if (isError) return <Alert variant="error">{t('messages.loadError')}</Alert>;
@@ -67,7 +78,7 @@ export function StudentTranscriptsPage() {
         description={t('transcripts.studentLead')}
       />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Button type="button" disabled={req.isPending || hasActive} onClick={() => setPayOpen(true)}>
+        <Button type="button" disabled={req.isPending || hasActive} onClick={openPayDialog}>
           {t('labels.requestTranscript')}
         </Button>
         {hasActive ? (
@@ -75,7 +86,7 @@ export function StudentTranscriptsPage() {
         ) : null}
       </div>
 
-      <MotionDialog open={payOpen} onClose={() => setPayOpen(false)} title={t('transcripts.payTitle')}>
+      <MotionDialog open={payOpen} onClose={closePayDialog} title={t('transcripts.payTitle')}>
         <p className="m-0 text-sm text-zinc-600 dark:text-zinc-300">{t('transcripts.payDescription')}</p>
         <dl className="mt-4 flex flex-col gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-4 text-sm dark:border-white/10 dark:bg-white/5">
           <div className="flex justify-between gap-4">
@@ -87,24 +98,32 @@ export function StudentTranscriptsPage() {
             <dd className="m-0 text-lg font-bold text-brand">${transcriptFee.toFixed(2)}</dd>
           </div>
         </dl>
-        <div className="mt-4 flex justify-center">
-          <PaymentQr value={paymentPreviewRef} />
-        </div>
-        <p className="mt-3 text-xs text-zinc-500">{t('tuition.simulatedNote')}</p>
+        {paymentRef ? (
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <p className="m-0 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+              {t('tuition.qrPreview')}
+            </p>
+            <PaymentQr value={paymentRef} />
+            <p className="m-0 font-mono text-xs text-zinc-500">{paymentRef}</p>
+          </div>
+        ) : null}
+        <p className="mt-3 text-xs text-zinc-500">{t('tuition.qrPreviewHint')}</p>
+        <p className="mt-1 text-xs text-zinc-500">{t('tuition.simulatedNote')}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={() => setPayOpen(false)}>
+          <Button type="button" variant="ghost" onClick={closePayDialog}>
             {t('labels.cancel')}
           </Button>
           <Button
             type="button"
-            disabled={req.isPending}
+            disabled={req.isPending || !paymentRef}
             onClick={() => {
+              if (!paymentRef) return;
               req.mutate(
-                { confirmPayment: true },
+                { confirmPayment: true, paymentReference: paymentRef },
                 {
                   onSuccess: () => {
                     toast.success(t('messages.transcriptRequested'));
-                    setPayOpen(false);
+                    closePayDialog();
                   },
                   onError: (err: unknown) => {
                     const msg =

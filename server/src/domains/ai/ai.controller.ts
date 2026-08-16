@@ -2,7 +2,13 @@ import type { Request, Response } from 'express';
 import { AppError } from '../../utils/AppError.js';
 import { paramId } from '../../utils/paramId.js';
 import type { NewsService } from '../news/news.service.js';
-import { summarizeNewsSchema, summarizePublicNewsSchema, suggestAppealWordingSchema, faqChatSchema } from './ai.schemas.js';
+import {
+  summarizeNewsSchema,
+  summarizePublicNewsSchema,
+  suggestAppealWordingSchema,
+  faqChatSchema,
+  explainAcademicStandingSchema,
+} from './ai.schemas.js';
 import type { AiService } from './ai.service.js';
 
 function resolveLanguage(req: Request, preferred?: 'ar' | 'en'): 'ar' | 'en' {
@@ -53,6 +59,15 @@ export class AiController {
     const body = faqChatSchema.parse(req.body);
     const language = resolveLanguage(req, body.language);
     const result = await this.ai.answerFaq({ ...body, language });
+    res.json(result);
+  };
+
+  explainAcademicStanding = async (req: Request, res: Response) => {
+    const body = explainAcademicStandingSchema.parse(req.body ?? {});
+    const language = resolveLanguage(req, body.language);
+    const result = await this.ai.explainAcademicStanding(req.authUser!.id, {
+      language,
+    });
     res.json(result);
   };
 }

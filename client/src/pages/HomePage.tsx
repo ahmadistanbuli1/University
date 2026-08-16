@@ -86,10 +86,10 @@ export function HomePage() {
         </div>
 
         <div
-          className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-12"
+          className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center justify-items-center gap-10 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:justify-items-stretch lg:gap-12"
           dir="ltr"
         >
-          <RevealHero className="text-start">
+          <RevealHero className="flex w-full max-w-xl flex-col items-center text-center lg:max-w-none lg:items-start lg:text-start">
             <RevealHeroItem>
               <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand backdrop-blur-sm dark:border-brand/30 dark:bg-zinc-900/70 dark:text-brand-light">
                 <Sparkles className="size-3.5" aria-hidden />
@@ -104,12 +104,12 @@ export function HomePage() {
               </h1>
             </RevealHeroItem>
             <RevealHeroItem>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-300">
+              <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-zinc-600 sm:text-lg lg:mx-0 dark:text-zinc-300">
                 {t('homeHeroSubtitle')}
               </p>
             </RevealHeroItem>
             <RevealHeroItem>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link to="/login" className="no-underline">
                   <Button type="button" size="lg" className="shadow-lg shadow-brand/20">
                     {t('homeCtaLogin')}
@@ -119,11 +119,11 @@ export function HomePage() {
               </div>
             </RevealHeroItem>
             <RevealHeroItem>
-              <div className="mt-10 grid max-w-md grid-cols-3 gap-3">
+              <div className="mx-auto mt-10 grid w-full max-w-md grid-cols-3 gap-3 lg:mx-0">
                 {stats.map((s) => (
                   <div
                     key={s.label}
-                    className="rounded-xl border border-zinc-200/70 bg-white/75 px-2 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/60"
+                    className="rounded-xl border border-zinc-200/70 bg-white/75 px-2 py-3 text-center backdrop-blur-sm dark:border-white/10 dark:bg-zinc-900/60"
                   >
                     <p className="m-0 text-lg font-black text-brand sm:text-xl dark:text-brand-light">
                       {s.value}

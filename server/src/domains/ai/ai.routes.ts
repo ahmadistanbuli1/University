@@ -52,6 +52,11 @@ export function createAiRouter(controller: AiController, authenticate: RequestHa
     requireRoles('STUDENT', 'FACULTY'),
     asyncHandler(controller.suggestAppealWording.bind(controller))
   );
+  student.post(
+    '/explain-academic-standing',
+    requireRoles('STUDENT'),
+    asyncHandler(controller.explainAcademicStanding.bind(controller))
+  );
   r.use(student);
 
   const staff = Router();

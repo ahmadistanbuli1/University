@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { DollarSign, GraduationCap } from 'lucide-react';
+import { DollarSign, GraduationCap, Lock, Unlock } from 'lucide-react';
 import {
   useAdminFinancialSettingsQuery,
   useUpdateAdminFinancialSettingsMutation,
+  useUpdateTuitionPaymentGatesMutation,
 } from '../api/hooks.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Button } from '../components/ui/Button.js';
@@ -26,6 +27,7 @@ export function AdminFinancialSettingsPage() {
   const { t } = useTranslation('nav');
   const { data, isLoading, isError } = useAdminFinancialSettingsQuery();
   const save = useUpdateAdminFinancialSettingsMutation();
+  const updateGates = useUpdateTuitionPaymentGatesMutation();
   const isDark = useAppSelector((s) => s.theme.mode === 'dark');
 
   const [transcriptFee, setTranscriptFee] = useState('');
@@ -53,9 +55,6 @@ export function AdminFinancialSettingsPage() {
       })),
     [annualByCollege, colleges]
   );
-
-  if (isLoading) return <LoadingState />;
-  if (isError || !data) return <Alert variant="error">{t('messages.loadError')}</Alert>;
 
   const handleSave = () => {
     const transcript = Number(transcriptFee);
@@ -87,6 +86,23 @@ export function AdminFinancialSettingsPage() {
         onError: () => toast.error(t('messages.loadError')),
       }
     );
+  };
+
+  if (isLoading) return <LoadingState />;
+  if (isError || !data) return <Alert variant="error">{t('messages.loadError')}</Alert>;
+
+  const gates = data.tuitionPaymentGates;
+
+  const toggleSemesterGate = (semester: 'semester1Open' | 'semester2Open') => {
+    const next = {
+      semester1Open: gates.semester1Open,
+      semester2Open: gates.semester2Open,
+      [semester]: !gates[semester],
+    };
+    updateGates.mutate(next, {
+      onSuccess: () => toast.success(t('financial.paymentGatesUpdated')),
+      onError: () => toast.error(t('messages.loadError')),
+    });
   };
 
   return (
@@ -191,6 +207,79 @@ export function AdminFinancialSettingsPage() {
               })}
             </tbody>
           </table>
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="mb-4 flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-brand-secondary">
+            <Unlock className="size-[1.2rem]" strokeWidth={1.75} aria-hidden />
+          </span>
+          <div>
+            <h2 className="m-0 text-sm font-extrabold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+              {t('financial.tuitionPaymentGates')}
+            </h2>
+            <p className="m-0 mt-1 text-sm text-zinc-500">{t('financial.tuitionPaymentGatesLead')}</p>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {(
+            [
+              {
+                key: 'semester1Open' as const,
+                label: t('financial.semester1PaymentGate'),
+              },
+              {
+                key: 'semester2Open' as const,
+                label: t('financial.semester2PaymentGate'),
+              },
+            ] as const
+          ).map(({ key, label }) => {
+            const open = gates[key];
+            return (
+              <div
+                key={key}
+                className="flex flex-col gap-3 rounded-xl border border-zinc-200/80 p-4 dark:border-white/10"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="m-0 font-semibold text-zinc-900 dark:text-zinc-100">{label}</p>
+                    <p
+                      className={`m-0 mt-1 text-sm font-medium ${
+                        open ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {open ? t('financial.paymentGateOpen') : t('financial.paymentGateClosed')}
+                    </p>
+                  </div>
+                  <span
+                    className={`grid size-9 shrink-0 place-items-center rounded-lg ${
+                      open
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                    }`}
+                    aria-hidden
+                  >
+                    {open ? (
+                      <Unlock className="size-[1.1rem]" strokeWidth={1.75} />
+                    ) : (
+                      <Lock className="size-[1.1rem]" strokeWidth={1.75} />
+                    )}
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant={open ? 'secondary' : 'primary'}
+                  size="sm"
+                  className="w-full"
+                  disabled={updateGates.isPending}
+                  onClick={() => toggleSemesterGate(key)}
+                >
+                  {open ? t('financial.disablePaymentGate') : t('financial.enablePaymentGate')}
+                </Button>
+              </div>
+            );
+          })}
         </div>
       </Card>
 

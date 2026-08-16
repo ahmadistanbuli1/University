@@ -15,7 +15,8 @@ import { Input } from '../components/ui/Input.js';
 import { LoadingState } from '../components/ui/LoadingState.js';
 import { PageHeader } from '../components/ui/PageHeader.js';
 import { getDepartmentLabel, getStudyYearLabel } from '../lib/department-labels.js';
-import { computePublishedTotal, PRACTICAL_MAX, THEORY_MAX } from '../lib/grade-rules.js';
+import { computePublishedTotal, isFailingTotal, PRACTICAL_MAX, THEORY_MAX } from '../lib/grade-rules.js';
+import { cn } from '../lib/cn.js';
 
 type DraftRow = {
   courseId: string;
@@ -281,8 +282,20 @@ export function ExamOfficerStudentGradesPage() {
                           onChange={(e) => updateField(course.courseId, 'theory', e.target.value)}
                         />
                       </td>
-                      <td className="px-3 py-2 font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+                      <td
+                        className={cn(
+                          'px-3 py-2 font-semibold tabular-nums',
+                          total != null && isFailingTotal(total)
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-zinc-900 dark:text-zinc-50'
+                        )}
+                      >
                         {total != null ? total : '—'}
+                        {total != null && isFailingTotal(total) ? (
+                          <span className="ms-2 text-xs font-semibold">
+                            ({t('studyPlan.courseFailed')})
+                          </span>
+                        ) : null}
                       </td>
                     </tr>
                   );

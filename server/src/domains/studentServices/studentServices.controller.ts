@@ -7,6 +7,7 @@ import {
   deliverClearanceSchema,
   fulfillTranscriptSchema,
   listStudentsQuerySchema,
+  listTuitionStudentsQuerySchema,
   processClearanceSchema,
   processTranscriptSchema,
   requestClearanceSchema,
@@ -117,6 +118,12 @@ export class StudentServicesController {
       req.authUser!.collegeId,
       q
     );
+    res.json(result);
+  };
+
+  listTuitionStudents = async (req: Request, res: Response) => {
+    const q = listTuitionStudentsQuerySchema.parse(req.query);
+    const result = await this.svc.listTuitionStudents(req.authUser!.role, q);
     res.json(result);
   };
 

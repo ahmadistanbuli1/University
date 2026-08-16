@@ -74,6 +74,10 @@ export class AdminRepository {
     return {
       transcriptFee: settings.transcriptFee,
       clearanceFee: settings.clearanceFee,
+      tuitionPaymentGates: {
+        semester1Open: settings.tuitionSemester1PaymentOpen,
+        semester2Open: settings.tuitionSemester2PaymentOpen,
+      },
       updatedAt: settings.updatedAt.toISOString(),
       colleges: colleges.map((college) => ({
         id: college.id,
@@ -113,6 +117,17 @@ export class AdminRepository {
       });
     }
 
+    return this.getFinancialSettings();
+  }
+
+  async updateTuitionPaymentGates(input: { semester1Open: boolean; semester2Open: boolean }) {
+    await this.db.universityFinancialSettings.update({
+      where: { id: 'default' },
+      data: {
+        tuitionSemester1PaymentOpen: input.semester1Open,
+        tuitionSemester2PaymentOpen: input.semester2Open,
+      },
+    });
     return this.getFinancialSettings();
   }
 }

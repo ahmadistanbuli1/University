@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { useMyResultsQuery } from '../api/hooks.js';
+import { AcademicStandingAiCard } from '../components/ai/AcademicStandingAiCard.js';
 import { Alert } from '../components/ui/Alert.js';
 import { Card } from '../components/ui/Card.js';
 import { DataTable } from '../components/ui/DataTable.js';
 import { LoadingState } from '../components/ui/LoadingState.js';
 import { PageHeader } from '../components/ui/PageHeader.js';
 import { formatStudyTermLabel } from '../lib/study-term.js';
+import { isFailingTotal } from '../lib/grade-rules.js';
+import { cn } from '../lib/cn.js';
 
 type ResultRow = {
   id: string;
@@ -22,6 +25,12 @@ function formatScore(value: unknown): string {
   return String(value);
 }
 
+function toScoreNumber(value: unknown): number | null {
+  if (value == null || value === '') return null;
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 export function StudentGradesPage() {
   const { t } = useTranslation('nav');
   const { data, isLoading, isError } = useMyResultsQuery();
@@ -33,9 +42,9 @@ export function StudentGradesPage() {
   const pending = data.pendingCurrentTerm === true;
 
   return (
-    <section>
+    <section className="flex flex-col gap-6">
       <PageHeader title={t('headings.studentGrades')} />
-      <Card className="mb-6">
+      <Card>
         <p className="m-0 text-sm text-slate-500">
           {t('labels.gpa')}{' '}
           <strong className="text-2xl font-bold text-brand">
@@ -46,6 +55,9 @@ export function StudentGradesPage() {
           <p className="mt-2 text-xs text-zinc-500">{t('student.gpaAfterTermComplete')}</p>
         ) : null}
       </Card>
+
+      <AcademicStandingAiCard />
+
       {pending ? null : (
         <DataTable<ResultRow>
           rowKey={(r) => r.id}
@@ -66,7 +78,25 @@ export function StudentGradesPage() {
               header: t('studyPlan.theory', { max: 60 }),
               render: (r) => formatScore(r.theoryScore),
             },
-            { key: 'score', header: t('studyPlan.total'), render: (r) => formatScore(r.score) },
+            {
+              key: 'score',
+              header: t('studyPlan.total'),
+              render: (r) => {
+                const total = toScoreNumber(r.score);
+                if (total == null) return '—';
+                const failed = isFailingTotal(total);
+                return (
+                  <span
+                    className={cn(failed && 'font-semibold text-red-600 dark:text-red-400')}
+                  >
+                    {total}
+                    {failed ? (
+                      <span className="ms-2 text-xs">({t('studyPlan.courseFailed')})</span>
+                    ) : null}
+                  </span>
+                );
+              },
+            },
             {
               key: 'sem',
               header: t('labels.semester'),
