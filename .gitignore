@@ -10,3 +10,5 @@ server/uploads
 client/playwright-report
 client/test-results
 .turbo
+docs/md-files
+docs/accounts

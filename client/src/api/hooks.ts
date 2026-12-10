@@ -958,6 +958,80 @@ export function useAffairsTuitionStudentsQuery(params: {
   });
 }
 
+export type AnnualPromotionDecision = 'PROMOTE' | 'STAY_FAILED' | 'STAY_MAX_YEAR' | 'INCOMPLETE';
+
+export type AffairsAnnualPromotionRow = {
+  id: string;
+  academicNumber: string;
+  academicYear: string;
+  currentSemester: number;
+  user: { id: string; name: string; email: string };
+  department: {
+    id: string;
+    name: string;
+    code: string;
+    college: { id: string; name: string };
+  };
+  yearCourseCount: number;
+  passedCount: number;
+  failedCount: number;
+  incompleteCount: number;
+  gpa: number | null;
+  decision: AnnualPromotionDecision;
+  willPromote: boolean;
+};
+
+export type AffairsAnnualPromotionPreview = {
+  collegeId: string;
+  studyYear: number;
+  canApply: boolean;
+  blockedReason: 'NO_STUDENTS' | 'MISSING_CURRICULUM' | 'INCOMPLETE_GRADES' | null;
+  failStayMin: number;
+  items: AffairsAnnualPromotionRow[];
+};
+
+export function useAffairsAnnualPromotionQuery(params: {
+  collegeId: string;
+  studyYear: number;
+  enabled: boolean;
+}) {
+  return useQuery({
+    queryKey: ['affairs', 'annual-promotion', params.collegeId, params.studyYear],
+    enabled: params.enabled,
+    queryFn: async () => {
+      const { data } = await axiosInstance.get<AffairsAnnualPromotionPreview>(
+        '/api/student-services/affairs/annual-promotion',
+        {
+          params: {
+            collegeId: params.collegeId,
+            studyYear: params.studyYear,
+          },
+        }
+      );
+      return data;
+    },
+  });
+}
+
+export function useApplyAnnualPromotionMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { collegeId: string; studyYear: number }) => {
+      const { data } = await axiosInstance.post<{
+        studyYear: number;
+        promotedCount: number;
+        stayedCount: number;
+        nextStudyYear: number;
+      }>('/api/student-services/affairs/annual-promotion/apply', body);
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['affairs'] });
+      void qc.invalidateQueries({ queryKey: ['manager', 'students'] });
+    },
+  });
+}
+
 export function useManagerStudentsQuery(params: {
   page: number;
   search?: string;

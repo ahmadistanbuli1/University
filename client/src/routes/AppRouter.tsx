@@ -17,6 +17,7 @@ import { AffairsClearancePage } from '../pages/AffairsClearancePage.js';
 import { AffairsNewsPage } from '../pages/AffairsNewsPage.js';
 import { AffairsStudentsPage } from '../pages/AffairsStudentsPage.js';
 import { AffairsTuitionPage } from '../pages/AffairsTuitionPage.js';
+import { AffairsAnnualPromotionPage } from '../pages/AffairsAnnualPromotionPage.js';
 import { AffairsPasswordResetsPage } from '../pages/AffairsPasswordResetsPage.js';
 import { AffairsDashboardPage } from '../pages/AffairsDashboardPage.js';
 import { AffairsTranscriptsPage } from '../pages/AffairsTranscriptsPage.js';
@@ -168,6 +169,7 @@ export function AppRouter() {
           <Route index element={<AffairsDashboardPage />} />
           <Route path="students" element={<AffairsStudentsPage />} />
           <Route path="tuition" element={<AffairsTuitionPage />} />
+          <Route path="annual-promotion" element={<AffairsAnnualPromotionPage />} />
           <Route path="password-resets" element={<AffairsPasswordResetsPage />} />
           <Route path="transcripts" element={<AffairsTranscriptsPage />} />
           <Route path="clearances" element={<AffairsClearancePage />} />
