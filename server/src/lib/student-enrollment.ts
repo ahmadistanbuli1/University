@@ -1,7 +1,9 @@
-import type { PrismaClient } from '@prisma/client';
+import type { Prisma, PrismaClient } from '@prisma/client';
 import { parseCourseStudyMeta } from './course-code.js';
 import { normalizeOfferingTerm } from './study-term.js';
 import { studyYearFromSemester } from '../domains/academic/study-plan.js';
+
+type DbClient = PrismaClient | Prisma.TransactionClient;
 
 const DEFAULT_FACULTY_EMAIL = 'faculty@university.edu';
 const DEFAULT_OFFERING_SEMESTER = 'SECOND';
@@ -29,7 +31,7 @@ export function normalizeRegistrationSemester(
 
 /** Mirror curriculum rows into faculty `courses` for a department. */
 export async function ensureDepartmentCoursesFromCurriculum(
-  prisma: PrismaClient,
+  prisma: DbClient,
   departmentId: string
 ) {
   const curriculum = await prisma.curriculumCourse.findMany({
@@ -53,7 +55,7 @@ export async function ensureDepartmentCoursesFromCurriculum(
   }
 }
 
-async function resolveDefaultFacultyId(prisma: PrismaClient): Promise<string | null> {
+async function resolveDefaultFacultyId(prisma: DbClient): Promise<string | null> {
   const faculty = await prisma.user.findUnique({
     where: { email: DEFAULT_FACULTY_EMAIL },
     select: { id: true },
@@ -63,7 +65,7 @@ async function resolveDefaultFacultyId(prisma: PrismaClient): Promise<string | n
 
 /** Ensure a default faculty offering exists for each course in the department. */
 export async function ensureFacultyOfferingsForDepartment(
-  prisma: PrismaClient,
+  prisma: DbClient,
   departmentId: string,
   academicYear: string,
   semesterLabel = DEFAULT_OFFERING_SEMESTER
@@ -113,7 +115,7 @@ export async function ensureFacultyOfferingsForDepartment(
  * Course codes must follow the plan pattern `…-Y{n}-S1|S2-…`.
  */
 export async function syncStudentDepartmentEnrollments(
-  prisma: PrismaClient,
+  prisma: DbClient,
   input: {
     studentId: string;
     departmentId: string;

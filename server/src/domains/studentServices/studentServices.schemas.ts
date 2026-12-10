@@ -78,6 +78,16 @@ export const affairsCreateStudentSchema = z.object({
   academicYear: z.string().regex(/^\d{4}-\d{4}$/),
 });
 
+export const annualPromotionQuerySchema = z.object({
+  collegeId: z.string().uuid(),
+  studyYear: z.coerce.number().int().min(1).max(6),
+});
+
+export const annualPromotionApplySchema = z.object({
+  collegeId: z.string().uuid(),
+  studyYear: z.coerce.number().int().min(1).max(6),
+});
+
 export const requestClearanceSchema = z.object({
   confirmPayment: z.literal(true),
   paymentReference: clearancePaymentReferenceSchema,

@@ -16,10 +16,26 @@ import {
 } from '../../lib/student-enrollment.js';
 import { ensureStudentTuitionInstallments } from '../../lib/tuition-bootstrap.js';
 import { hashPassword } from '../../utils/password.js';
-import { studyYearFromSemester } from '../academic/study-plan.js';
+import {
+  annualPromotionDecision,
+  averageCourseTotals,
+  classifyYearCourseOutcome,
+  courseTotalScore,
+  examScoresByCourseCode,
+  firstSemesterOfStudyYear,
+  studyYearFromSemester,
+  summarizeYearCourseOutcomes,
+  ANNUAL_FAIL_STAY_MIN,
+} from '../academic/study-plan.js';
 import type { StudentServicesRepository } from './studentServices.repository.js';
 import type { AuditService } from '../audit/audit.service.js';
 import type { NotificationDispatchService } from '../notifications/notification.service.js';
+
+function toScore(value: unknown): number | null {
+  if (value == null) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
 export class StudentServicesService {
   constructor(
@@ -556,6 +572,188 @@ export class StudentServicesService {
       throw new AppError(403, 'Forbidden');
     }
     return this.repo.getAffairsDashboardStats();
+  }
+
+  private assertAffairsOrAdmin(role: UserRole) {
+    if (role !== 'AFFAIRS' && role !== 'ADMIN') {
+      throw new AppError(403, 'Forbidden');
+    }
+  }
+
+  private async buildAnnualPromotionPreview(collegeId: string, studyYear: number) {
+    const students = await this.repo.listStudentsForAnnualPromotion(collegeId, studyYear);
+    const studentIds = students.map((s) => s.id);
+    const departmentIds = [...new Set(students.map((s) => s.departmentId))];
+
+    const [curriculum, examRows, curriculumGrades] = await Promise.all([
+      this.repo.listCurriculumCoursesForDepartments(departmentIds, studyYear),
+      this.repo.listExamResultsForStudents(studentIds),
+      this.repo.listCurriculumGradesForStudentsYear(studentIds, studyYear),
+    ]);
+
+    const coursesByDepartment = new Map<string, typeof curriculum>();
+    for (const course of curriculum) {
+      const list = coursesByDepartment.get(course.departmentId) ?? [];
+      list.push(course);
+      coursesByDepartment.set(course.departmentId, list);
+    }
+
+    const examByStudent = new Map<string, ReturnType<typeof examScoresByCourseCode>>();
+    const examRowsByStudent = new Map<
+      string,
+      Array<{ courseCode: string; practicalScore: number | null; theoryScore: number | null }>
+    >();
+    for (const row of examRows) {
+      const list = examRowsByStudent.get(row.studentId) ?? [];
+      list.push({
+        courseCode: row.facultyCourse.course.code,
+        practicalScore: toScore(row.practicalScore),
+        theoryScore: toScore(row.theoryScore),
+      });
+      examRowsByStudent.set(row.studentId, list);
+    }
+    for (const [studentId, rows] of examRowsByStudent) {
+      examByStudent.set(studentId, examScoresByCourseCode(rows));
+    }
+
+    const gradeByStudentCourse = new Map<
+      string,
+      { practicalScore: number | null; theoryScore: number | null }
+    >();
+    for (const grade of curriculumGrades) {
+      gradeByStudentCourse.set(`${grade.studentId}:${grade.curriculumCourse.code}`, {
+        practicalScore: toScore(grade.practicalScore),
+        theoryScore: toScore(grade.theoryScore),
+      });
+    }
+
+    const items = students.map((student) => {
+      const yearCourses = coursesByDepartment.get(student.departmentId) ?? [];
+      const examMap = examByStudent.get(student.id);
+      const outcomes = yearCourses.map((course) => {
+        const fromGrade = gradeByStudentCourse.get(`${student.id}:${course.code}`);
+        const fromExam = examMap?.get(course.code);
+        const practical = fromGrade?.practicalScore ?? fromExam?.practical ?? null;
+        const theory = fromGrade?.theoryScore ?? fromExam?.theory ?? null;
+        return {
+          outcome: classifyYearCourseOutcome(practical, theory),
+          total:
+            practical != null && theory != null ? courseTotalScore(practical, theory) : null,
+        };
+      });
+      const counts = summarizeYearCourseOutcomes(outcomes.map((r) => r.outcome));
+      const completedTotals = outcomes
+        .map((r) => r.total)
+        .filter((n): n is number => n != null);
+      const decision = annualPromotionDecision({
+        failedCount: counts.failedCount,
+        incompleteCount: counts.incompleteCount,
+        studyYear,
+        maxStudyYears: maxStudyYearsForDepartment(student.department.code),
+        yearCourseCount: yearCourses.length,
+      });
+
+      return {
+        id: student.id,
+        academicNumber: student.academicNumber,
+        academicYear: student.academicYear,
+        currentSemester: student.currentSemester,
+        user: student.user,
+        department: {
+          id: student.department.id,
+          name: student.department.name,
+          code: student.department.code,
+          college: student.department.college,
+        },
+        yearCourseCount: yearCourses.length,
+        passedCount: counts.passedCount,
+        failedCount: counts.failedCount,
+        incompleteCount: counts.incompleteCount,
+        gpa: averageCourseTotals(completedTotals),
+        decision,
+        willPromote: decision === 'PROMOTE',
+      };
+    });
+
+    let blockedReason: 'NO_STUDENTS' | 'MISSING_CURRICULUM' | 'INCOMPLETE_GRADES' | null = null;
+    if (items.length === 0) blockedReason = 'NO_STUDENTS';
+    else if (items.some((row) => row.yearCourseCount === 0)) blockedReason = 'MISSING_CURRICULUM';
+    else if (items.some((row) => row.incompleteCount > 0)) blockedReason = 'INCOMPLETE_GRADES';
+
+    return {
+      collegeId,
+      studyYear,
+      canApply: blockedReason === null,
+      blockedReason,
+      failStayMin: ANNUAL_FAIL_STAY_MIN,
+      items,
+    };
+  }
+
+  async previewAnnualPromotion(
+    role: UserRole,
+    input: { collegeId: string; studyYear: number }
+  ) {
+    this.assertAffairsOrAdmin(role);
+    return this.buildAnnualPromotionPreview(input.collegeId, input.studyYear);
+  }
+
+  async applyAnnualPromotion(
+    actorUserId: string,
+    role: UserRole,
+    input: { collegeId: string; studyYear: number }
+  ) {
+    this.assertAffairsOrAdmin(role);
+    const preview = await this.buildAnnualPromotionPreview(input.collegeId, input.studyYear);
+    if (!preview.canApply) {
+      if (preview.blockedReason === 'INCOMPLETE_GRADES') {
+        throw new AppError(400, 'Cannot apply until every year course is complete for all students');
+      }
+      if (preview.blockedReason === 'MISSING_CURRICULUM') {
+        throw new AppError(400, 'Study plan courses are missing for this year');
+      }
+      throw new AppError(400, 'No students in this college year');
+    }
+
+    const toPromote = preview.items.filter((row) => row.willPromote);
+    const nextSemester = firstSemesterOfStudyYear(input.studyYear + 1);
+
+    await prisma.$transaction(
+      async (tx) => {
+        for (const row of toPromote) {
+          await tx.student.update({
+            where: { id: row.id },
+            data: { currentSemester: nextSemester },
+          });
+          await syncStudentDepartmentEnrollments(tx, {
+            studentId: row.id,
+            departmentId: row.department.id,
+            academicYear: row.academicYear,
+          });
+        }
+      },
+      { timeout: 60_000, maxWait: 15_000 }
+    );
+
+    await this.audit?.log({
+      userId: actorUserId,
+      action: 'ANNUAL_PROMOTION_APPLIED',
+      entity: 'colleges',
+      entityId: input.collegeId,
+      details: {
+        studyYear: input.studyYear,
+        promotedCount: toPromote.length,
+        stayedCount: preview.items.length - toPromote.length,
+        promotedStudentIds: toPromote.map((row) => row.id),
+      },
+    });
+
+    return {
+      studyYear: input.studyYear,
+      promotedCount: toPromote.length,
+      stayedCount: preview.items.length - toPromote.length,
+      nextStudyYear: input.studyYear + 1,
+    };
   }
 
   async createStudent(

@@ -114,6 +114,16 @@ export function createStudentServicesRouter(
     asyncHandler(controller.listTuitionStudents.bind(controller))
   );
   r.get(
+    '/affairs/annual-promotion',
+    requireRoles('AFFAIRS', 'ADMIN'),
+    asyncHandler(controller.previewAnnualPromotion.bind(controller))
+  );
+  r.post(
+    '/affairs/annual-promotion/apply',
+    requireRoles('AFFAIRS', 'ADMIN'),
+    asyncHandler(controller.applyAnnualPromotion.bind(controller))
+  );
+  r.get(
     '/students',
     requireRoles('AFFAIRS', 'ADMIN', 'MANAGER', 'EXAM_OFFICER'),
     asyncHandler(controller.listStudents.bind(controller))

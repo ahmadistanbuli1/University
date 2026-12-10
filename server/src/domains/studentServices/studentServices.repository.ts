@@ -530,6 +530,62 @@ export class StudentServicesRepository {
     });
   }
 
+  listStudentsForAnnualPromotion(collegeId: string, studyYear: number) {
+    const minSem = (studyYear - 1) * 2 + 1;
+    const maxSem = studyYear * 2;
+    return this.db.student.findMany({
+      where: {
+        user: { active: true },
+        department: { collegeId },
+        currentSemester: { gte: minSem, lte: maxSem },
+      },
+      orderBy: { academicNumber: 'asc' },
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        department: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            college: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+  }
+
+  listCurriculumCoursesForDepartments(departmentIds: string[], studyYear: number) {
+    if (departmentIds.length === 0) return Promise.resolve([]);
+    return this.db.curriculumCourse.findMany({
+      where: { departmentId: { in: departmentIds }, studyYear },
+      orderBy: [{ term: 'asc' }, { sortOrder: 'asc' }],
+      select: { id: true, code: true, departmentId: true },
+    });
+  }
+
+  listExamResultsForStudents(studentIds: string[]) {
+    if (studentIds.length === 0) return Promise.resolve([]);
+    return this.db.examResult.findMany({
+      where: { studentId: { in: studentIds } },
+      include: {
+        facultyCourse: { include: { course: { select: { code: true } } } },
+      },
+    });
+  }
+
+  listCurriculumGradesForStudentsYear(studentIds: string[], studyYear: number) {
+    if (studentIds.length === 0) return Promise.resolve([]);
+    return this.db.studentCurriculumGrade.findMany({
+      where: {
+        studentId: { in: studentIds },
+        curriculumCourse: { studyYear },
+      },
+      include: {
+        curriculumCourse: { select: { id: true, code: true, departmentId: true } },
+      },
+    });
+  }
+
   updateClearance(
     id: string,
     data: {

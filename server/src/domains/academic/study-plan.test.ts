@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  annualPromotionDecision,
   averageCourseTotals,
+  classifyYearCourseOutcome,
   courseTotalScore,
+  firstSemesterOfStudyYear,
   isCourseReachable,
   studyYearFromSemester,
+  summarizeYearCourseOutcomes,
   termFromSemester,
 } from './study-plan.js';
 
@@ -52,5 +56,75 @@ describe('averageCourseTotals', () => {
   });
   it('averages totals', () => {
     expect(averageCourseTotals([80, 90])).toBe(85);
+  });
+});
+
+describe('firstSemesterOfStudyYear', () => {
+  it('maps years to the first semester index', () => {
+    expect(firstSemesterOfStudyYear(1)).toBe(1);
+    expect(firstSemesterOfStudyYear(2)).toBe(3);
+    expect(firstSemesterOfStudyYear(3)).toBe(5);
+  });
+});
+
+describe('classifyYearCourseOutcome', () => {
+  it('marks missing scores as incomplete', () => {
+    expect(classifyYearCourseOutcome(null, 50)).toBe('incomplete');
+    expect(classifyYearCourseOutcome(20, null)).toBe('incomplete');
+  });
+  it('fails when practical is below 16', () => {
+    expect(classifyYearCourseOutcome(15, 60)).toBe('failed');
+  });
+  it('fails when published total is below 58', () => {
+    expect(classifyYearCourseOutcome(16, 40)).toBe('failed');
+  });
+  it('passes 58–59 after assistance to 60', () => {
+    expect(classifyYearCourseOutcome(20, 38)).toBe('passed');
+  });
+});
+
+describe('annualPromotionDecision', () => {
+  it('promotes when failed courses are fewer than 5', () => {
+    expect(
+      annualPromotionDecision({
+        failedCount: 4,
+        incompleteCount: 0,
+        studyYear: 1,
+        maxStudyYears: 4,
+        yearCourseCount: 10,
+      })
+    ).toBe('PROMOTE');
+  });
+  it('keeps the student when 5 courses failed', () => {
+    expect(
+      annualPromotionDecision({
+        failedCount: 5,
+        incompleteCount: 0,
+        studyYear: 1,
+        maxStudyYears: 4,
+        yearCourseCount: 10,
+      })
+    ).toBe('STAY_FAILED');
+  });
+  it('blocks when any year course is incomplete', () => {
+    expect(
+      annualPromotionDecision({
+        failedCount: 0,
+        incompleteCount: 1,
+        studyYear: 1,
+        maxStudyYears: 4,
+        yearCourseCount: 10,
+      })
+    ).toBe('INCOMPLETE');
+  });
+});
+
+describe('summarizeYearCourseOutcomes', () => {
+  it('counts passed, failed, and incomplete', () => {
+    expect(summarizeYearCourseOutcomes(['passed', 'failed', 'incomplete', 'failed'])).toEqual({
+      passedCount: 1,
+      failedCount: 2,
+      incompleteCount: 1,
+    });
   });
 });

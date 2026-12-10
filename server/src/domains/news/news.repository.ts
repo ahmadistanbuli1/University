@@ -27,7 +27,7 @@ export class NewsRepository {
     }
 
     if (params.collegeId) {
-      where.OR = [{ collegeId: null }, { collegeId: params.collegeId }];
+      where.collegeId = params.collegeId;
     }
 
     return Promise.all([

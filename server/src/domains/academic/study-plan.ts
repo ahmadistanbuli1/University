@@ -1,8 +1,56 @@
 import type { StudyTerm } from '@prisma/client';
-import { computePublishedTotal, PRACTICAL_PASS_MIN } from './grade-rules.js';
+import { computePublishedTotal, PASS_RAW_SUM_MIN, PRACTICAL_PASS_MIN } from './grade-rules.js';
 import { parseCourseStudyMeta } from '../../lib/course-code.js';
 
-export { PRACTICAL_PASS_MIN };
+export { PRACTICAL_PASS_MIN, PASS_RAW_SUM_MIN };
+
+/** Five or more failed year courses: the student stays (does not advance). */
+export const ANNUAL_FAIL_STAY_MIN = 5;
+
+export function firstSemesterOfStudyYear(studyYear: number): number {
+  return (Math.max(1, studyYear) - 1) * 2 + 1;
+}
+
+export type YearCourseOutcome = 'passed' | 'failed' | 'incomplete';
+export type AnnualPromotionDecision = 'PROMOTE' | 'STAY_FAILED' | 'STAY_MAX_YEAR' | 'INCOMPLETE';
+
+export function classifyYearCourseOutcome(
+  practical: number | null,
+  theory: number | null
+): YearCourseOutcome {
+  if (practical == null || theory == null) return 'incomplete';
+  if (!isPracticalPass(practical)) return 'failed';
+  return courseTotalScore(practical, theory) < PASS_RAW_SUM_MIN ? 'failed' : 'passed';
+}
+
+export function summarizeYearCourseOutcomes(outcomes: YearCourseOutcome[]): {
+  passedCount: number;
+  failedCount: number;
+  incompleteCount: number;
+} {
+  let passedCount = 0;
+  let failedCount = 0;
+  let incompleteCount = 0;
+  for (const outcome of outcomes) {
+    if (outcome === 'passed') passedCount += 1;
+    else if (outcome === 'failed') failedCount += 1;
+    else incompleteCount += 1;
+  }
+  return { passedCount, failedCount, incompleteCount };
+}
+
+export function annualPromotionDecision(input: {
+  failedCount: number;
+  incompleteCount: number;
+  studyYear: number;
+  maxStudyYears: number;
+  yearCourseCount: number;
+}): AnnualPromotionDecision {
+  if (input.yearCourseCount === 0 || input.incompleteCount > 0) return 'INCOMPLETE';
+  if (input.studyYear >= input.maxStudyYears) return 'STAY_MAX_YEAR';
+  if (input.failedCount >= ANNUAL_FAIL_STAY_MIN) return 'STAY_FAILED';
+  return 'PROMOTE';
+}
 
 export function studyYearFromSemester(currentSemester: number): number {
   return Math.floor((Math.max(1, currentSemester) - 1) / 2) + 1;

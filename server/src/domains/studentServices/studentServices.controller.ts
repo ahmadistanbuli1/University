@@ -1,6 +1,8 @@
 import type { Request, Response } from 'express';
 import { paramId } from '../../utils/paramId.js';
 import {
+  annualPromotionApplySchema,
+  annualPromotionQuerySchema,
   affairsCreateStudentSchema,
   affairsUpdateStudentSchema,
   createAppealSchema,
@@ -124,6 +126,22 @@ export class StudentServicesController {
   listTuitionStudents = async (req: Request, res: Response) => {
     const q = listTuitionStudentsQuerySchema.parse(req.query);
     const result = await this.svc.listTuitionStudents(req.authUser!.role, q);
+    res.json(result);
+  };
+
+  previewAnnualPromotion = async (req: Request, res: Response) => {
+    const q = annualPromotionQuerySchema.parse(req.query);
+    const result = await this.svc.previewAnnualPromotion(req.authUser!.role, q);
+    res.json(result);
+  };
+
+  applyAnnualPromotion = async (req: Request, res: Response) => {
+    const body = annualPromotionApplySchema.parse(req.body);
+    const result = await this.svc.applyAnnualPromotion(
+      req.authUser!.id,
+      req.authUser!.role,
+      body
+    );
     res.json(result);
   };
 
